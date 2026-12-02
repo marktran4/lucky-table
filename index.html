@@ -1298,6 +1298,12 @@ var Places = {
     return fetch(url, { headers:{ 'X-Goog-Api-Key':placesKey(), 'X-Goog-FieldMask':mask } })
       .then(chk).then(mapDetails);
   },
+  /* photos field only: the current photo resource name, for repairing a lapsed one */
+  photoRef: function(placeId){
+    return fetch(PLACES_BASE+'/places/'+encodeURIComponent(placeId), {
+      headers:{ 'X-Goog-Api-Key':placesKey(), 'X-Goog-FieldMask':'photos' }
+    }).then(chk).then(function(d){ return (d.photos && d.photos[0] && d.photos[0].name) || null; });
+  },
   photo: function(photoName){
     var url = PLACES_BASE+'/'+photoName+'/media?maxWidthPx=800&skipHttpRedirect=true';
     return fetch(url, { headers:{ 'X-Goog-Api-Key':placesKey() } }).then(chk).then(function(j){ return j.photoUri; });
@@ -2126,21 +2132,42 @@ function photoHtml(p, cls){
    no more than PHOTO_DETAILS_MAX per session while browsing. Settings has an explicit
    "Fetch missing photos" button that lifts the cap, because a bill the user asked for is a
    different thing from one the app decided to run up on its own. */
-var PHOTO_DETAILS_MAX = 8;      // Details calls per session for photo repair, while browsing
+/* 2026-12-02: photoName is NOT stable either. Google expires photo resource names as well
+   as the signed URLs ("Don't cache photo names"); by December every stored name answered
+   400 "The photo resource in the request is invalid", resolvePhoto swallowed it, nothing
+   was written, and all 310 places showed the emoji. A rejected name now falls through to a
+   fresh lookup. That lookup asks for the `photos` field ONLY (Places.photoRef), which is a
+   far cheaper call than the full Details mask, so the session cap is set for repairs, not
+   for a Details bill. */
+var PHOTO_DETAILS_MAX = 40;     // fresh-name lookups per session for photo repair, while browsing
 var photoTried = {};            // place id -> attempted this session (also the anti-loop guard)
+var photoDead = {};             // place id -> its stored photoUri failed to load this session
 var photoDetailsUsed = 0;
 
-function placeNeedsPhoto(p){ return !!p && !safeUrl(p.photoUri); }
+function placeNeedsPhoto(p){ return !!p && (!safeUrl(p.photoUri) || !!photoDead[p.id]); }
 
 /* Write whatever we learned, even if only half of it worked: a photoName on the record is
-   worth keeping on its own, because the next attempt is then the cheap call. */
-function resolvePhoto(id, photoName, patch){
+   worth keeping on its own, because the next attempt is then the cheap call. `onStale` runs
+   when the media call fails and there is nothing to write -- i.e. the name itself lapsed. */
+function resolvePhoto(id, photoName, patch, onStale){
   Places.photo(photoName).then(function(uri){
-    if (uri) patch['places/'+id+'/photoUri'] = uri;
+    if (uri){ patch['places/'+id+'/photoUri'] = uri; delete photoDead[id]; }
     if (Object.keys(patch).length) Store.patch(patch);
   }).catch(function(){
     if (Object.keys(patch).length) Store.patch(patch);
+    else if (onStale) onStale();
   });
+}
+/* Ask Google for the place's CURRENT photo name, then resolve and persist both. */
+function refreshPhotoRef(id, opts){
+  var p = place(id);
+  if (!p || !p.placeId) return;                 // added by name only: Google has nothing to give
+  if (!opts.nocap && photoDetailsUsed >= PHOTO_DETAILS_MAX) return;
+  photoDetailsUsed++;
+  Places.photoRef(p.placeId).then(function(name){
+    if (!name) return;
+    resolvePhoto(id, name, { ['places/'+id+'/photoName']: name });
+  }).catch(function(){});
 }
 function fillPhoto(id, opts){
   opts = opts || {};
@@ -2149,14 +2176,11 @@ function fillPhoto(id, opts){
   if (!p) return;
   if (!opts.force && !placeNeedsPhoto(p)) return;
   photoTried[id] = true;
-  if (p.photoName){ resolvePhoto(id, p.photoName, {}); return; }
-  if (!p.placeId) return;                       // added by name only: Google has nothing to give
-  if (!opts.nocap && photoDetailsUsed >= PHOTO_DETAILS_MAX) return;
-  photoDetailsUsed++;
-  Places.details(p.placeId).then(function(rec){
-    if (!rec || !rec.photoName) return;
-    resolvePhoto(id, rec.photoName, { ['places/'+id+'/photoName']: rec.photoName });
-  }).catch(function(){});
+  if (p.photoName){
+    resolvePhoto(id, p.photoName, {}, function(){ refreshPhotoRef(id, opts); });
+    return;
+  }
+  refreshPhotoRef(id, opts);
 }
 /* Called from the render path with the places actually being drawn. Async by nature: each
    repair lands as a Store.patch, which re-renders, and photoTried keeps that from looping. */
@@ -2171,7 +2195,7 @@ function photoBroke(img){
   var em = img.nextElementSibling; if (em) em.style.display = 'flex';
   var host = img.parentNode;
   var id = host && host.dataset ? host.dataset.pid : null;
-  if (id) fillPhoto(id, { force:true });
+  if (id){ photoDead[id] = true; fillPhoto(id, { force:true }); }
 }
 /* This whole file runs inside a strict-mode IIFE, so NOTHING in it is a global and an
    inline onerror="photoBroke(this)" attribute silently resolves to undefined -- the swap
