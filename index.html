@@ -25,6 +25,7 @@
   --basil:#1DB954; --saffron:#F5A623; --denim:#5C9CE6; --rust:#D97A4E; --tomato:#FF5C4D;
   --line:#2C2C2C; --shadow:none;
   --basil-tint:#12321E; --saffron-tint:#3A2C10; --tomato-tint:#3A1712; --saffron-dk:#F5A623;
+  color-scheme:dark;   /* native checkboxes, date pickers and steppers */
   --r-card:16px; --shadow-lift:0 10px 28px rgba(0,0,0,.5);
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
@@ -51,7 +52,7 @@ header{
 }
 .brand{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
 .brandright{display:flex; align-items:center; gap:10px; flex:0 0 auto}
-#gear{font-size:20px; line-height:1; color:var(--muted); padding:2px 2px 2px 0}
+#gear{font-size:22px; line-height:1; color:var(--muted); width:44px; height:44px; margin:-12px -12px -12px -10px}
 #gear:active{color:var(--ink)}
 /* settings */
 .setsec{text-align:left; margin:18px 0 0}
@@ -66,7 +67,7 @@ header{
 .setrow .sr-body{flex:1; min-width:0}
 .setrow .sr-k{font-size:13px; font-weight:800; color:var(--ink)}
 .setrow .sr-v{font-size:12px; font-weight:700; color:var(--muted); margin-top:2px; word-break:break-word}
-.setrow .sr-act{flex:0 0 auto; font-size:12px; font-weight:900; color:var(--acc); padding:6px 4px}
+.setrow .sr-act{flex:0 0 auto; font-size:13px; font-weight:900; color:var(--acc); min-height:44px; min-width:44px; margin:-8px -8px -8px 0; padding:0 8px}
 .setrow.warn{background:var(--tomato-tint)}
 .setrow.warn .sr-k{color:var(--tomato)}
 .kmrow{display:flex; gap:8px}
@@ -81,15 +82,15 @@ header{
 .dot-ok{color:var(--acc)} .dot-warn{color:var(--saffron)} .dot-bad{color:var(--tomato)}
 .nschip{
   display:inline-flex; align-items:center; background:var(--tomato-tint); color:var(--tomato);
-  border-radius:99px; padding:6px 11px; font-weight:800; font-size:12.5px; margin:3px 5px 3px 0;
+  border-radius:99px; min-height:40px; padding:0 14px; font-weight:800; font-size:13px; margin:3px 5px 3px 0;
 }
 .nschip:active{background:var(--tomato); color:#0A0A0A}
-.brand h1{margin:0; font-size:30px; font-weight:900; letter-spacing:-.5px}
+.brand h1{white-space:nowrap; margin:0; font-size:30px; font-weight:900; letter-spacing:-.5px}
 .brand h1 .dot{color:var(--acc)}
 .subtag{font-size:12px; font-weight:700; color:var(--muted)}
 #modebanner{
   display:none; margin-top:6px; font-size:12px; font-weight:700;
-  background:var(--acc-tint); color:var(--acc); border-radius:8px; padding:5px 9px;
+  background:var(--saffron-tint); color:var(--saffron); border-radius:8px; padding:6px 10px;   /* amber: it only shows when something needs saying */
 }
 #modebanner.show{display:block}
 
@@ -158,6 +159,9 @@ h2 small{font-weight:700; color:var(--muted); font-size:12px}
 /* filter chip bar — each chip opens a bottom sheet (Uber Eats pattern) */
 .filterbar{display:flex; gap:9px; margin:12px -18px 4px; padding:0 18px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
 .filterbar::-webkit-scrollbar{display:none}
+.filterinner{display:contents}
+#view-list .seg button{padding:0 14px}
+#view-list .searchwrap{min-width:0}
 /* ~38px tall: short of the 48px this file insists on for sheet buttons, because a chip bar
    that tall eats the fold, but comfortably past the 33px it used to be. */
 .chip{
@@ -165,7 +169,7 @@ h2 small{font-weight:700; color:var(--muted); font-size:12px}
   background:var(--raised); border-radius:99px; padding:11px 15px;
   font-weight:800; font-size:13.5px; color:var(--ink); white-space:nowrap;
 }
-.chip .caret{font-size:8px; opacity:.65}
+.chip .caret{font-size:9px; opacity:.8}
 .chip.on{background:var(--ink); color:var(--bg)}
 .chip.clearchip{background:transparent; border:1.5px dashed var(--ink); opacity:.75}
 
@@ -181,7 +185,7 @@ h2 small{font-weight:700; color:var(--muted); font-size:12px}
   font-weight:800; font-size:13.5px; color:var(--ink); white-space:nowrap;
 }
 .tile .em{font-size:15px; line-height:1}
-.tile.on{background:var(--acc); color:#0A0A0A}
+.tile.on{background:var(--ink); color:var(--bg)}
 .tile.filterpill{background:transparent; border:1.5px solid var(--line)}
 .tile.filterpill.hasfilters{border-color:var(--ink)}
 .tile .fcount{
@@ -189,10 +193,10 @@ h2 small{font-weight:700; color:var(--muted); font-size:12px}
   font-size:11px; font-weight:900; padding:1px 6px; margin-left:1px;
 }
 .tileback{display:inline-flex; align-items:center; gap:4px; font-weight:800; font-size:14px;
-  color:var(--muted); padding:10px 2px 0}
+  color:var(--muted); min-height:44px; padding:0 14px 0 2px; margin-bottom:-8px}
 .tileback:active{color:var(--ink)}
 /* Home: one answer */
-.ansbar{display:flex; gap:8px; margin:14px 0 12px}
+.mealbar{display:flex; gap:8px; margin:12px 0 14px}
 .anshead{font-size:21px; margin:16px 0 12px}
 .anscard{cursor:pointer}
 .anscard .photo{width:100%; aspect-ratio:3/2; border-radius:16px; overflow:hidden; background:var(--raised); position:relative}
@@ -204,6 +208,7 @@ h2 small{font-weight:700; color:var(--muted); font-size:12px}
 .ansline + .ansline{margin-top:3px; color:var(--muted)}
 .ansnote{font-size:14px; font-weight:600; font-style:italic; color:var(--muted); margin-top:8px; line-height:1.4}
 .ansrow{display:flex; gap:9px; margin-top:14px}
+.anscard + .findbtn{margin-top:16px}
 a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .ansalt{display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:6px 0; color:var(--ink)}
 .ansthumb{flex:0 0 72px; height:54px; border-radius:12px; overflow:hidden; background:var(--raised); position:relative}
@@ -217,8 +222,8 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 
 /* filter bottom sheet */
 #fsheet{text-align:center}
-.fs-handle{width:36px; height:4px; border-radius:2px; background:var(--raised-hi); margin:0 auto 14px}
-.fs-pills{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:6px 0 12px}
+.fs-pills{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:14px 0 20px}
+.fs-label + .fs-pills{margin-top:0}
 .fs-pill{background:var(--raised); color:var(--ink); border-radius:99px; padding:12px 18px; font-weight:800; font-size:14px}
 .fs-pill.on{background:var(--ink); color:var(--bg)}
 .fs-label{font-size:11px; font-weight:800; color:var(--muted); letter-spacing:.4px; text-transform:uppercase; margin:14px 2px 6px; text-align:left}
@@ -228,9 +233,9 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .fs-sub{color:var(--muted); font-weight:700; font-size:12px}
 .fs-tick{width:24px; min-width:24px; height:24px; border-radius:7px; border:2px solid var(--raised-hi); display:flex; align-items:center; justify-content:center; color:#0A0A0A; font-weight:900; font-size:14px}
 .fs-row.on .fs-tick{background:var(--acc); border-color:var(--acc)}
-.fs-apply{display:block; width:100%; background:var(--ink); color:var(--bg); font-weight:900; font-size:16px; border-radius:99px; padding:15px; margin-top:6px}
-.fs-apply:active{opacity:.85}
-.fs-reset{display:block; margin:12px auto 0; color:var(--ink); font-weight:800; font-size:15px; padding:4px 8px}
+.fs-apply{display:block; width:100%; background:var(--acc); color:#0A0A0A; font-weight:900; font-size:16px; border-radius:99px; padding:15px; margin-top:6px}
+.fs-apply:active{background:var(--acc-dk)}
+.fs-reset{display:block; margin:6px auto -8px; color:var(--ink); font-weight:800; font-size:15px; min-height:44px; padding:0 22px}
 
 /* ===== "Somewhere new" guided flow — one question per screen =====
    Reuses the filter sheet's pill/apply/reset furniture so a flow answer and a filter
@@ -241,7 +246,7 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 /* Onboarding has no X and no scrim dismiss: there is nothing to dismiss TO until the
    table, the name and the home point exist. Same chrome as the guided flow otherwise. */
 #onboardsheet .sheetxrow{display:none}
-#onboardsheet .flowhead.first .flowback{visibility:hidden}
+#onboardsheet .flowhead.first .flowback{display:none}
 .flowhead{display:flex; align-items:center; gap:10px; min-height:44px; padding-right:52px}
 .flowback{
   width:40px; height:40px; min-height:40px; flex:0 0 40px;
@@ -249,36 +254,34 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
   border-radius:99px; background:var(--raised); color:var(--ink); font-size:19px; font-weight:900; line-height:1;
 }
 .flowback:active{background:var(--raised-hi); transform:scale(.92)}
-.flowhead.first .flowback{visibility:hidden}          /* step 1 has nowhere to go back to; the X closes */
+#flowsheet .flowhead.first .flowback{display:none}          /* step 1 has nowhere to go back to; the X closes */
 .flowstep{font-size:12px; font-weight:800; color:var(--muted); letter-spacing:.4px}
 .flowbar{height:3px; background:var(--raised); border-radius:2px; margin:10px 0 16px; overflow:hidden}
 .flowbar i{display:block; height:100%; background:var(--acc); border-radius:2px; transition:width .2s ease}
-#flowsheet h3{margin:0 0 4px}
-.flownote{font-size:12.5px; font-weight:700; color:var(--muted); margin:10px 2px 0}
-/* "Same as last time" — accent, so it doesn't compete with the white Next/Find places
-   button at the bottom of the same sheet. */
+#flowsheet h3{margin:0 0 4px; padding:0}
+.flownote{font-size:12.5px; font-weight:700; color:var(--muted); margin:-6px 2px 18px}
+/* "Same as last time" — grey: the green button at the bottom of the sheet is the main action. */
 .fs-same{
-  display:block; width:100%; background:var(--acc); color:#0A0A0A;
+  display:block; width:100%; background:var(--raised); color:var(--ink);
   font-weight:900; font-size:15.5px; border-radius:99px; padding:13px; margin:0 0 6px;
 }
-.fs-same:active{background:var(--acc-dk)}
+.fs-same:active{background:var(--raised-hi)}
 .fs-orlabel{font-size:11px; font-weight:800; color:var(--muted); letter-spacing:.4px; text-transform:uppercase; margin:14px 2px 8px; text-align:left}
-.fs-pill.dice{background:var(--saffron-tint); color:var(--saffron)}
-.fs-pill.dice.on{background:var(--saffron); color:#0A0A0A}
 
 /* answer summary above the discovery results — each segment reopens the flow at its step */
-.ansbar{display:flex; gap:6px; align-items:center; margin:2px -18px 4px; padding:0 18px; overflow-x:auto; scrollbar-width:none}
+.ansbar{display:flex; gap:6px; align-items:center; margin:10px -18px 12px; padding:0 18px; overflow-x:auto; scrollbar-width:none}
 .ansbar::-webkit-scrollbar{display:none}
 .anschip{
   flex:0 0 auto; background:var(--raised); color:var(--ink); border-radius:99px;
-  padding:7px 12px; font-weight:800; font-size:12.5px; white-space:nowrap;
+  display:inline-flex; align-items:center; gap:5px;
+  padding:11px 14px; font-weight:800; font-size:13px; white-space:nowrap;
 }
+.anschip .caret{font-size:9px; opacity:.8}
 .anschip.off{color:var(--muted); background:transparent; border:1.5px dashed var(--line)}
 /* a constraint that came from the filter chip bar, not from a flow answer — tinted so it
    reads as a different origin, and tapping it opens the chip sheet it belongs to */
 .anschip.fromchip{background:var(--saffron-tint); color:var(--saffron)}
 .anschip:active{background:var(--raised-hi)}
-.ansedit{flex:0 0 auto; color:var(--muted); font-weight:800; font-size:12px; padding:7px 4px; white-space:nowrap}
 
 /* sheets slide up */
 .overlay.show .sheet{animation:sheetup .28s cubic-bezier(.2,.8,.3,1) both}
@@ -293,6 +296,7 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 }
 .findbtn:active{transform:translateY(1px); background:var(--acc-dk)}
 .findbtn:disabled{opacity:.45}
+.findbtn.none{background:var(--raised); color:var(--ink)}   /* still opens the page that says how to loosen the filters */
 /* The home tab's two entry points. Jenny's Picks has to out-weigh a full-bleed rail sitting
    directly above it, so it runs larger than the generic .findbtn used inside the funnel —
    and the gap between the two buttons is wider than the gap within either, so they read as
@@ -304,14 +308,15 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .relax{margin-top:14px; text-align:center}
 .relax p{font-size:14px; font-weight:800; color:var(--muted); margin:0 0 10px}
 .relaxchip{
-  display:inline-block; background:var(--saffron); color:#0A0A0A; font-weight:900;
-  border-radius:12px; padding:12px 18px; font-size:15px; margin:4px;
+  display:inline-block; background:var(--acc); color:#0A0A0A; font-weight:900;
+  border-radius:99px; padding:13px 22px; font-size:15px; margin:4px;
 }
-.relaxclear{display:block; margin:10px auto 0; color:var(--muted); font-weight:800; font-size:13px}
+.relaxchip ~ .relaxchip{background:var(--raised); color:var(--ink)}   /* the first one is the suggestion */
+.relaxclear{display:block; margin:4px auto 0; color:var(--muted); font-weight:800; font-size:14px; min-height:44px; padding:0 18px}
 
 /* option cards */
 .options{margin-top:6px}
-.optlabel{font-size:12px; font-weight:800; color:var(--muted); text-align:center; margin:10px 0}
+.optlabel{font-size:13px; font-weight:800; color:var(--muted); text-align:center; margin:10px 0}
 .optcard{
   background:var(--card); border:1px solid var(--line); border-radius:16px; margin:10px 0;
   box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; align-items:stretch; cursor:pointer;
@@ -323,7 +328,7 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .options.grid .optcard{margin:0; position:relative}
 .options.grid .optcard .optbody{padding:9px 11px 11px}
 .options.grid .optcard .optbody .name{font-size:15px}
-.options.grid .optcard .optbody .meta{font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.options.grid .optcard .optbody .meta{font-size:12px; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .optcard.osel{border-color:var(--acc); box-shadow:0 0 0 2px var(--acc)}
 @keyframes pop{from{opacity:0; transform:translateY(8px) scale(.98)} to{opacity:1; transform:none}}
 @media (prefers-reduced-motion: reduce){ .optcard{animation:none} }
@@ -347,10 +352,10 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
   border:2px solid var(--acc); font-size:17px; font-weight:900; border-radius:16px; padding:15px;
 }
 .spindecide:active{transform:translateY(1px)}
-.findagain{display:block; margin:14px auto 0; color:var(--muted); font-weight:800; font-size:13px}
+.findagain{display:block; margin:8px auto 0; color:var(--muted); font-weight:800; font-size:14px; min-height:44px; padding:0 18px}
 
 /* discovery funnel */
-.stagelabel{font-size:11px; font-weight:800; letter-spacing:.5px; color:var(--muted); text-align:center; margin:12px 0 8px; text-transform:uppercase}
+.stagelabel{font-size:13px; font-weight:800; color:var(--muted); text-align:center; margin:14px 0 10px}
 .surprisebtn{display:block; width:100%; margin-top:10px; background:var(--raised); color:var(--ink); font-size:16px; font-weight:900; border-radius:99px; padding:15px}
 .surprisebtn:active{transform:translateY(1px); background:var(--raised-hi)}
 /* Wave 11: the broad list is a stack of full-bleed photo cards, not a bordered table of
@@ -366,7 +371,7 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .bcard .meta{font-size:14px; color:var(--muted); font-weight:600; margin-top:5px}
 .bcard .rate{font-size:14px; font-weight:700; margin-top:4px}
 .bcard .rate .cnt{color:var(--muted); font-weight:600}
-.bctick{width:26px; min-width:26px; height:26px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:14px}
+.bctick{width:26px; min-width:26px; height:26px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; color:#0A0A0A; font-weight:900; font-size:14px}
 .bcard.sel .bctick{background:var(--acc); border-color:var(--acc); animation:pop .15s cubic-bezier(.2,.7,.3,1.3) both}
 .brow{display:flex; align-items:center; gap:11px; padding:10px 13px; border-bottom:1px solid var(--line); cursor:pointer; transition:background .12s}
 .brow:last-child{border-bottom:none}
@@ -377,7 +382,7 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .brtick{width:24px; min-width:24px; height:24px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:14px}
 .brow.sel .brtick{background:var(--acc); border-color:var(--acc); animation:pop .15s cubic-bezier(.2,.7,.3,1.3) both}
 .pickspace{height:calc(84px + env(safe-area-inset-bottom)); pointer-events:none}
-.pickbar{position:sticky; bottom:calc(96px + env(safe-area-inset-bottom)); z-index:3; margin-top:20px; background:rgba(22,22,22,.92); backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:99px; padding:7px; box-shadow:var(--shadow-lift)}
+.pickbar{position:sticky; bottom:calc(96px + env(safe-area-inset-bottom)); z-index:3; margin-top:20px; background:var(--card); border:1px solid var(--line); border-radius:99px; padding:7px; box-shadow:var(--shadow-lift)}
 /* The wrappers exist only so a tick can repaint the bar in place. As boxes they are exactly as
    tall as the bar, which leaves sticky no room to travel; out of layout, it sticks within the
    whole list. */
@@ -390,6 +395,9 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .showmore:active{background:var(--raised-hi)}
 .pickcount{text-align:center; font-size:12px; font-weight:800; color:var(--muted); margin-top:6px; margin-bottom:2px}
 .skelrow{height:52px; border-radius:12px; margin:8px 0; background:linear-gradient(90deg,#1C1C1C 25%,#262626 37%,#1C1C1C 63%); background-size:400% 100%; animation:shimmer 1.4s infinite}
+.skelrow.big{height:auto; aspect-ratio:3/2; border-radius:16px; margin:0 0 12px}
+.skelrow.line{height:18px; width:55%; border-radius:9px}
+.skelrow.line.short{height:13px; width:32%; margin-bottom:28px}
 @keyframes shimmer{0%{background-position:100% 0} 100%{background-position:-100% 0}}
 @media (prefers-reduced-motion: reduce){ .skelrow{animation:none} .brow.sel .brtick{animation:none} }
 .optcard.ncard{flex-direction:column; align-items:stretch; cursor:pointer}
@@ -399,7 +407,7 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
   background:var(--acc); color:#0A0A0A; border-radius:7px; padding:3px 8px; font-weight:800; font-size:11px;
 }
 .tasteblock{margin:6px 0 12px; text-align:left; background:var(--basil-tint); border-radius:14px; padding:12px 14px}
-.tastelabel{font-size:10.5px; font-weight:800; letter-spacing:.5px; color:var(--basil); text-transform:uppercase; margin-bottom:8px}
+.tastelabel{font-size:11px; font-weight:800; letter-spacing:.5px; color:var(--basil); text-transform:uppercase; margin-bottom:8px}
 .dishrow{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px}
 .dishchip{background:var(--raised); color:var(--basil); border:1px solid #2E4A38; border-radius:99px; padding:4px 10px; font-weight:800; font-size:12.5px; text-transform:capitalize}
 .tastequote{font-size:13px; font-style:italic; color:var(--ink); line-height:1.45; margin:4px 0}
@@ -407,7 +415,7 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 
 /* list */
 .seg{display:inline-flex; background:var(--raised); border-radius:99px; padding:3px; gap:2px}
-.seg button{padding:8px 18px; border-radius:99px; font-weight:800; font-size:13px; color:var(--muted)}
+.seg button{min-height:40px; padding:0 20px; border-radius:99px; font-weight:800; font-size:13px; color:var(--muted)}
 .seg button.on{background:var(--ink); color:var(--bg)}
 /* .listcard is the full-width photo card the cuisine pages use: 3:2 / r16, one line under the
    name. Places wears .prow on top, further down. */
@@ -433,13 +441,13 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 /* swipe-right to remove */
 .swipewrap{position:relative; overflow:hidden}
 .swipebg{position:absolute; inset:0; border-radius:12px; display:flex; align-items:center; padding-left:26px;
-  background:var(--tomato); color:#fff; font-weight:900; font-size:15px; letter-spacing:.02em}
-.swipebg::before{content:'\2190\00a0\00a0'; font-size:17px}
+  background:var(--tomato); color:#0A0A0A; font-weight:900; font-size:15px; letter-spacing:.02em}
+.swipebg::before{content:'\2192\00a0\00a0'; font-size:17px}
 .swipewrap .listcard{position:relative; background:var(--bg); transition:transform .2s cubic-bezier(.2,.7,.3,1)}
 .swipewrap.swiping .listcard{transition:none}
 /* pick-then-spin tick: a 44px target over the photo's corner, the visible ring smaller */
 .ltick{position:absolute; top:4px; right:4px; width:44px; height:44px; padding:0; background:none; display:flex; align-items:center; justify-content:center; z-index:1}
-.ltick span{width:30px; height:30px; border-radius:50%; border:2px solid rgba(255,255,255,.85); background:rgba(10,10,10,.45); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:15px}
+.ltick span{width:30px; height:30px; border-radius:50%; border:2px solid rgba(255,255,255,.85); background:rgba(10,10,10,.45); display:flex; align-items:center; justify-content:center; color:#0A0A0A; font-weight:900; font-size:15px}
 .ltick.sel span{background:var(--acc); border-color:var(--acc); animation:pop .15s cubic-bezier(.2,.7,.3,1.3) both}
 /* Places rows (Mark, 2026-12-26, replacing the full-width photo cards of August): ~300 places
    is a list to scan, not a feed. Thumb, name, then two lines that never wrap, so every row is
@@ -460,41 +468,28 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .lpickhint{flex:1; text-align:center; font-size:15px; font-weight:800; color:var(--muted); padding:13px 16px}
 @media (prefers-reduced-motion: reduce){ .ltick.sel span{animation:none} }
 .byline{font-weight:800}   /* colour comes from the member record, inline */
-.listcount{font-size:12px; font-weight:800; color:var(--muted); text-align:center; margin:2px 0 8px}
+.listcount{font-size:12px; font-weight:800; color:var(--muted); text-align:center; margin:10px 0 8px}
 .listcount:empty{display:none}
+#listcards .relaxchip{margin-top:18px}
 .empty-list{color:var(--muted); font-weight:700; text-align:center; padding:30px 12px; line-height:1.5}
 
-/* floating add */
-.fab{
-  position:fixed; right:18px; bottom:calc(96px + env(safe-area-inset-bottom)); z-index:35;
-  width:58px; height:58px; border-radius:50%; background:var(--acc); color:#0A0A0A;
-  font-size:30px; font-weight:900; box-shadow:0 4px 14px rgba(0,0,0,.5);
-  display:flex; align-items:center; justify-content:center;
-  transition:transform .22s ease;
-}
-.fab:active{transform:translateY(2px)}
-body[data-tab="spin"].funnelbroad .fab{display:none}   /* keep the FAB off the sticky pick bar */
-body[data-tab="list"]:has(#listpickbar .pickbar) .fab,
-body[data-tab="spin"]:has(#optpickbar .pickbar) .fab{display:none}
-body[data-tab="map"] .fab{display:none}
 
 /* tabbar */
 nav{
   position:fixed; bottom:0; left:0; right:0; z-index:30;
   display:flex; justify-content:center; gap:6px;
-  background:rgba(10,10,10,.92); backdrop-filter:blur(10px);
+  background:var(--bg);
   border-top:1px solid var(--line);
   padding:8px 12px calc(8px + env(safe-area-inset-bottom));
   transition:transform .22s ease;
 }
 /* Scrolling down tucks the bottom chrome away (Mark, 2026-08-29) -- on a feed of full-width
-   photo cards the bar and the + were eating the fold. Any upward scroll brings them back,
+   photo cards the bar was eating the fold. Any upward scroll brings them back,
    as does being near the top. transform, not display: the bar keeps its layout and its
    backdrop stays warm, and translate is compositable so the slide never janks the feed.
-   The extra 20px past 100% clears the FAB's shadow; the nav's own height covers its inset. */
+   The nav's own height covers its inset. */
 body.chromeaway nav{transform:translateY(calc(100% + env(safe-area-inset-bottom)))}
-body.chromeaway .fab{transform:translateY(calc(158px + env(safe-area-inset-bottom)))}
-@media (prefers-reduced-motion: reduce){ nav, .fab{transition:none !important} }
+@media (prefers-reduced-motion: reduce){ nav{transition:none !important} }
 nav button{
   flex:1; max-width:160px; display:flex; flex-direction:column; align-items:center; gap:2px;
   font-size:11px; font-weight:800; color:var(--muted); border-radius:12px; padding:7px 0;
@@ -513,6 +508,10 @@ nav button .ico .pip,
 nav button .ico .bul{fill:currentColor; stroke:none}
 nav button .ico .pip{opacity:.55}
 nav button .ico .bul{opacity:.85}
+nav .t-add{color:var(--ink)}
+nav .t-add .ico{stroke:#0A0A0A; stroke-width:2.6}
+nav .t-add .ico .disc{fill:var(--acc); stroke:none}
+nav .t-add:active{background:var(--raised)}
 body[data-tab="spin"] nav .t-spin .ico .pip,
 body[data-tab="list"] nav .t-list .ico .pip,
 body[data-tab="map"]  nav .t-map  .ico .pip{fill:var(--acc); opacity:1}
@@ -529,12 +528,18 @@ body[data-tab="spin"] nav .t-spin, body[data-tab="list"] nav .t-list, body[data-
   padding:22px 22px calc(26px + env(safe-area-inset-bottom)); text-align:center;
   max-height:92vh; overflow-y:auto;
 }
+/* the sheet takes focus for screen readers; a ring round the whole panel says nothing to anyone else */
+.sheet:focus{outline:none}
+:focus-visible{outline:2px solid var(--acc); outline-offset:2px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc); outline-offset:0}
+.sheet:focus-visible{outline:none}
 /* Pinned close control (the Uber pattern). The bottom Close/Cancel button still works,
    but on a long sheet — detail, settings — it sits below the fold, so dismissing meant
    scrolling first. This one stays put at the top of the scroll area, always one tap away.
    The row is sticky rather than the button so the button can't be clipped by the
    sheet's own overflow. */
-.sheetxrow{position:sticky; top:0; z-index:6; display:flex; justify-content:flex-end; margin:-10px 0 -6px; pointer-events:none}
+.sheetxrow{position:sticky; top:-10px; z-index:6; display:flex; justify-content:flex-end; margin:-10px 0 -34px; pointer-events:none}   /* takes no height: the title or photo shares its row */
+.sheetxrow ~ h3{padding:0 46px; min-height:28px}
 .sheetx{
   pointer-events:auto;
   width:44px; height:44px; min-height:44px; flex:0 0 44px;
@@ -576,10 +581,12 @@ textarea.txtinput{min-height:60px; resize:vertical}
 .res-photo{width:100%; height:150px; border-radius:16px; overflow:hidden; background:var(--raised); position:relative; margin-bottom:10px}
 /* full-bleed to the sheet's top corners ONLY where the photo is the sheet's first element
    (result + list-detail); the add-confirm card renders .res-photo mid-sheet below the search input */
+#d-close, #set-close, #new-cancel, #add-cancel, #v-cancel{display:none}   /* the X does this; it clicks these, so they stay in the page */
+#result-overlay .sheetxrow, #detail-sheet .sheetxrow{margin-bottom:-56px}   /* -34 and the photo's own -22: negative margins collapse, they don't add */
 #result-overlay .res-photo, #detail-sheet .res-photo{
   width:calc(100% + 44px); height:170px; border-radius:22px 22px 0 0; margin:-22px -22px 12px;
 }
-#res-name{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}   /* long names cap at 2 lines */
+#res-name{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; padding:0 !important}   /* long names cap at 2 lines */
 .res-photo img{width:100%; height:100%; object-fit:cover; display:block}
 .res-photo .ph-emoji{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:56px}
 .openline{font-size:14px; font-weight:800; margin:6px 0 12px; border-radius:10px; padding:8px 12px; background:var(--raised); color:var(--muted)}
@@ -587,10 +594,12 @@ textarea.txtinput{min-height:60px; resize:vertical}
 .openline.shut{background:var(--tomato-tint); color:var(--tomato)}
 .actionrow{display:flex; gap:10px}
 .actbtn{
-  flex:1; background:var(--denim); color:#0A0A0A; font-weight:900; font-size:15px;
+  flex:1; background:var(--raised); color:var(--ink); font-weight:900; font-size:15px;
   border-radius:99px; padding:14px; text-align:center;
 }
-.actbtn.call{background:var(--basil)}
+.actbtn:active{background:var(--raised-hi)}
+.actbtn.go{background:var(--acc); color:#0A0A0A}
+.actbtn.go:active{background:var(--acc-dk)}
 
 /* add flow */
 .suggestlist{text-align:left; margin:2px 0 8px}
@@ -614,7 +623,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
 .maptoggles{display:flex; gap:8px; margin:10px 0 8px; flex-wrap:wrap}
 #mapbox{
   position:relative; border-radius:16px; overflow:hidden; background:var(--raised);
-  height:calc(100dvh - 250px); min-height:320px;
+  height:calc(100dvh - 236px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height:320px;
 }
 #map{position:absolute; inset:0}
 #mapmsg{
@@ -632,7 +641,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
 /* ===== places search + sort (phase 4) ===== */
 .searchrow{display:flex; gap:8px; align-items:center; margin:10px 0 2px}
 .searchwrap{flex:1; position:relative; display:flex; align-items:center}
-.searchwrap .sicon{position:absolute; left:11px; font-size:13px; opacity:.6; pointer-events:none}
+.searchwrap .sicon{position:absolute; left:13px; width:16px; height:16px; fill:none; stroke:var(--muted); stroke-width:2.6; stroke-linecap:round; pointer-events:none}
 .searchwrap input{
   width:100%; background:var(--raised); border:1px solid var(--line); border-radius:99px;
   padding:11px 34px 11px 32px; font-weight:700; font-size:15px;
@@ -641,22 +650,24 @@ textarea.txtinput{min-height:60px; resize:vertical}
 .searchwrap input::placeholder{color:var(--muted); font-weight:700}
 .searchwrap input::-webkit-search-cancel-button{display:none}
 .searchwrap #searchclear{
-  position:absolute; right:6px; width:26px; height:26px; border-radius:50%;
+  position:absolute; right:0; width:42px; height:42px; border-radius:50%;
   color:var(--muted); font-size:13px; font-weight:900; display:none;
 }
 .searchwrap.filled #searchclear{display:block}
 #listsort{
-  flex:0 0 auto; max-width:44%; background:var(--raised); border:1px solid var(--line);
+  flex:0 0 auto; background:var(--raised); border:1px solid var(--line);
   border-radius:99px; padding:11px 12px; font-weight:800; font-size:13px;
   -webkit-appearance:none; appearance:none; text-align:center;
+  padding-right:28px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M1 1h8L5 7z' fill='%23ccc'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 13px center; background-size:8px;
 }
 
 /* ===== place detail sheet (phase 4) ===== */
 .d-head{display:flex; align-items:flex-start; gap:10px; text-align:left}
 .d-head h3{flex:1; margin:0; font-size:22px; font-weight:900; line-height:1.15}
 .starbtn{
-  flex:0 0 auto; font-size:26px; line-height:1; padding:2px 4px; color:var(--muted);
-  filter:grayscale(1); opacity:.5; transition:transform .12s ease;
+  flex:0 0 auto; font-size:26px; line-height:1; width:44px; height:44px; margin:-8px -8px -8px 0; padding:0; color:var(--muted);
+  filter:grayscale(1); opacity:.75; transition:transform .12s ease;
 }
 .starbtn.on{filter:none; opacity:1; color:var(--saffron)}
 .starbtn:active{transform:scale(1.25)}
@@ -665,14 +676,14 @@ textarea.txtinput{min-height:60px; resize:vertical}
 .d-meta .rate{color:var(--saffron)}
 .starbadge{color:var(--saffron); font-weight:900}
 /* hours */
-.d-hours{text-align:left; margin:0 0 12px}
+.d-hours{text-align:left; margin:10px 0 12px}
 .d-hours .hline{
   font-size:14px; font-weight:800; border-radius:10px; padding:9px 12px;
   background:var(--raised); color:var(--muted); display:flex; align-items:center; gap:8px;
 }
 .d-hours .hline.open{background:var(--basil-tint); color:var(--basil)}
 .d-hours .hline.shut{background:var(--tomato-tint); color:var(--tomato)}
-.d-hours .hline .caret{margin-left:auto; font-size:9px; opacity:.7}
+.d-hours .hline .caret{margin-left:auto; font-size:10px}
 .d-hours .week{display:none; margin:6px 2px 0; font-size:13px; font-weight:700; color:var(--muted)}
 .d-hours.open-week .week{display:block}
 .d-hours .week div{padding:3px 0; display:flex; gap:8px; justify-content:space-between}
@@ -692,13 +703,13 @@ textarea.txtinput{min-height:60px; resize:vertical}
 .d-visits{text-align:left}
 .visitrow{background:var(--raised); border-radius:12px; padding:10px 12px; margin-bottom:8px}
 .visitrow .vtop{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800}
-.visitrow .vdate{color:var(--ink)}
+.visitrow .vdate{color:var(--ink); white-space:nowrap}
 .visitrow .vstars{color:var(--saffron); letter-spacing:1px}
-.visitrow .vworth{font-size:11px; font-weight:800; border-radius:7px; padding:2px 7px; background:var(--basil-tint); color:var(--basil)}
+.visitrow .vworth{white-space:nowrap; font-size:11px; font-weight:800; border-radius:7px; padding:2px 7px; background:var(--basil-tint); color:var(--basil)}
 .visitrow .vworth.no{background:var(--tomato-tint); color:var(--tomato)}
-.visitrow .vedit{margin-left:auto; color:var(--muted); font-size:12px; font-weight:800; padding:2px 4px}
+.visitrow .vedit{margin:-10px -10px -10px auto; color:var(--muted); font-size:13px; font-weight:800; min-height:44px; min-width:44px; padding:0 10px}
 .visitrow .vnotes{font-size:13px; font-weight:700; color:var(--muted); margin-top:5px; line-height:1.4}
-.visitrow .vby{font-size:11px; font-weight:700; color:var(--muted); opacity:.75; margin-top:4px}
+.visitrow .vby{font-size:11px; font-weight:700; color:var(--muted); margin-top:4px}
 .d-novisits{text-align:left; font-size:13px; font-weight:700; color:var(--muted); padding:2px 0 4px}
 /* collapsible edit block */
 .d-edit{margin-top:14px}
@@ -707,18 +718,22 @@ textarea.txtinput{min-height:60px; resize:vertical}
   padding:12px; font-weight:900; font-size:14px; text-align:left; display:flex; align-items:center;
 }
 .d-edit>summary::-webkit-details-marker{display:none}
-.d-edit>summary::after{content:'\25BC'; margin-left:auto; font-size:9px; opacity:.7}
+.d-edit>summary::after{content:'\25BC'; margin-left:auto; font-size:10px}
 .d-edit[open]>summary::after{content:'\25B2'}
 .d-edit .field{margin:12px 0 0; text-align:left}
 .d-edit label{display:block; font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:4px}
 /* visit sheet */
-.starpick{display:flex; gap:6px; justify-content:center; margin:4px 0 2px}
-.starpick button{font-size:32px; line-height:1; filter:grayscale(1); opacity:.45; padding:2px}
+.starpick{display:flex; gap:2px; justify-content:center; margin:4px 0 2px}
+.starpick button{font-size:32px; line-height:1; filter:grayscale(1); opacity:.6; width:46px; height:46px; padding:0}
 .starpick button.on{filter:none; opacity:1}
-.tri{display:flex; gap:8px; margin:4px 0}
+.tri{display:flex; gap:8px}
+#visit-sheet .field{margin-top:14px}
+#visit-sheet label{display:block; font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:6px}
+#visit-sheet .dateinput,#visit-sheet .txtinput{margin-bottom:0}
+#visit-sheet .sheetbtns{margin-top:18px}
 .tri button{
   flex:1; background:var(--raised); color:var(--muted); font-weight:900; font-size:14px;
-  border-radius:99px; padding:11px;
+  border-radius:99px; padding:11px; min-height:46px;
 }
 .tri button.on{background:var(--acc); color:#0A0A0A}
 .tri button.on.no{background:var(--tomato); color:#0A0A0A}
@@ -737,7 +752,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
 #wheelrot{width:100%; height:100%; transition:transform 4.2s cubic-bezier(.12,.65,.06,1)}
 @media (prefers-reduced-motion: reduce){ #wheelrot{transition-duration:.6s} }
 #wheelhub{
-  position:absolute; inset:0; margin:auto; width:56px; height:56px; border-radius:50%;
+  position:absolute; inset:0; margin:auto; width:50px; height:50px; border-radius:50%;
   background:var(--card); border:3px solid var(--ink); z-index:2;
   display:flex; align-items:center; justify-content:center; font-size:24px;
 }
@@ -757,8 +772,22 @@ textarea.txtinput{min-height:60px; resize:vertical}
 }
 #snackbar.show{display:flex}
 #snackbar #snacktext{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-#snackbar button{flex:0 0 auto; background:var(--tomato); color:#fff; font-weight:900; font-size:13px; padding:7px 16px; border-radius:99px}
+#snackbar button{flex:0 0 auto; background:var(--bg); color:var(--ink); font-weight:900; font-size:14px; min-height:40px; padding:0 18px; border-radius:99px}
 .confetti{position:fixed; z-index:70; width:10px; height:14px; border-radius:2px; pointer-events:none; top:0; left:0}
+
+/* a wide window: the header and tab bar line up with the 520px column */
+@media (min-width:560px){
+  header{padding-left:calc(50vw - 242px); padding-right:calc(50vw - 242px)}
+  nav{padding-left:calc(50vw - 254px); padding-right:calc(50vw - 254px)}
+}
+/* small phones (iPhone SE, Display Zoom) */
+@media (max-width:360px){
+  .brand h1{font-size:25px}
+  #view-list .seg button{padding:0 10px}
+  .ansname{font-size:22px}
+  .prow .photo{width:64px; min-width:64px}
+  .visitrow .vtop{flex-wrap:wrap}
+}
 </style>
 </head>
 <body data-tab="spin">
@@ -788,20 +817,21 @@ textarea.txtinput{min-height:60px; resize:vertical}
     <div id="listpicks"></div>
     <div class="searchrow">
       <div class="searchwrap">
-        <span class="sicon">&#128269;</span>
+        <svg class="sicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
         <input id="listsearch" type="search" autocomplete="off" autocorrect="off"
-               autocapitalize="none" spellcheck="false" placeholder="Search places">
+               autocapitalize="none" spellcheck="false" placeholder="Search" aria-label="Search places">
         <button id="searchclear" aria-label="Clear search">&#10005;</button>
       </div>
-      <select id="listsort" aria-label="Sort places"></select>
-    </div>
-    <div style="display:flex; justify-content:center; margin:10px 0 4px">
       <div class="seg" id="listseg">
         <button data-seg="try" class="on">Want to try</button>
         <button data-seg="been">Been</button>
       </div>
     </div>
-    <div class="filterbar" id="listfilterbar"></div>
+    <!-- sort leads the filter row: two rows of controls instead of three, one more place on screen -->
+    <div class="filterbar">
+      <select id="listsort" aria-label="Sort places"></select>
+      <div class="filterinner" id="listfilterbar"></div>
+    </div>
     <div class="listcount" id="listcount"></div>
     <div id="listcards"></div>
   </section>
@@ -815,8 +845,6 @@ textarea.txtinput{min-height:60px; resize:vertical}
     <div id="mapbox"><div id="map"></div><div id="mapmsg"></div></div>
   </section>
 </main>
-
-<button class="fab" id="fab">+</button>
 
 <nav>
   <!-- Home: a house whose door is the accent pip. The tab was "Dine out" (a steaming bowl)
@@ -847,6 +875,13 @@ textarea.txtinput{min-height:60px; resize:vertical}
       <path d="M9 4.8v12.3M15 6.9v12.3"/>
       <circle class="pip" cx="12" cy="11.4" r="2"/>
     </svg>Map</button>
+  <!-- Add: in the bar, not floating. As a floating + it sat on top of Home's Not today and
+       the last row of every list on a phone with a home indicator. No data-tab: it opens a sheet. -->
+  <button class="t-add" id="fab" aria-label="Add a place">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle class="disc" cx="12" cy="12" r="9.6"/>
+      <path d="M12 7.8v8.4M7.8 12h8.4"/>
+    </svg>Add</button>
 </nav>
 
 <!-- first-run onboarding: one sheet, one question per step -->
@@ -876,7 +911,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
 <div class="overlay" id="key-overlay">
   <div class="sheet">
     <h3>Table code</h3>
-    <p>Open the link Mark sent (the code is built in), or paste the link or code here.</p>
+    <p>Open the invite link you were sent, or paste it here.</p>
     <input class="keyinput" type="text" id="keyinput" placeholder="Paste link or code">
     <div class="sheetbtns"><button class="primary" id="keysave">Let's go</button></div>
   </div>
@@ -958,11 +993,11 @@ textarea.txtinput{min-height:60px; resize:vertical}
     <div class="tasteblock" id="res-taste" style="display:none"></div>
     <div class="sheetbtns" id="res-actions">
       <div class="actionrow">
-        <a class="actbtn" id="res-directions" target="_blank" rel="noopener">Directions</a>
-        <a class="actbtn call" id="res-call">Call</a>
+        <a class="actbtn go" id="res-directions" target="_blank" rel="noopener">Directions</a>
+        <a class="actbtn" id="res-call">Call</a>
       </div>
-      <button class="primary" id="res-save" style="display:none">Save to your list</button>
-      <button class="ghost" id="res-visited">Mark as visited when you're back</button>
+      <button class="ghost" id="res-save" style="display:none">Save to your list</button>
+      <button class="ghost" id="res-visited">We went</button>
       <button class="quiet" id="res-done">Done</button>
       <button class="quiet" id="res-back">back</button>
     </div>
@@ -999,7 +1034,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
         <button data-star="3">&#11088;</button><button data-star="4">&#11088;</button>
         <button data-star="5">&#11088;</button>
       </div>
-      <button class="quiet" id="v-clearstars" style="font-size:13px; display:block; margin:0 auto; min-height:44px; padding:12px 18px">clear rating</button>
+      <button class="quiet" id="v-clearstars" style="font-size:13px; display:block; margin:0 auto; min-height:44px; padding:12px 18px">Clear rating</button>
     </div>
     <div class="field" style="text-align:left">
       <label>Worth going back?</label>
@@ -1023,7 +1058,6 @@ textarea.txtinput{min-height:60px; resize:vertical}
 <!-- filter sheet (one skeleton, content rendered per filter) -->
 <div class="overlay" id="filter-overlay">
   <div class="sheet" id="fsheet">
-    <div class="fs-handle"></div>
     <h3 id="fs-title"></h3>
     <div id="fs-body"></div>
     <button class="fs-apply" id="fs-apply"></button>
@@ -1616,6 +1650,7 @@ function memberIds(){
   var seen = {};
   Object.keys(membersObj()).forEach(function(k){ seen[k] = 1; });
   placesArr().forEach(function(p){ if (p.by) seen[p.by] = 1; });
+  delete seen.seed;                                   // the import script is not a person
   return Object.keys(seen).sort();
 }
 function nextColorIdx(){
@@ -1654,7 +1689,7 @@ function place(id){ return placesObj()[id] || null; }
    TWO INDEPENDENT FACTS, deliberately not derived from each other:
 
      poolState  'want' | 'been'   is this place still in the draw pool? The ONLY field that
-                                  decides. Written on log-a-visit and on "Back in the pool".
+                                  decides. Written on log-a-visit and on "Move back to Want to try".
      visits     {}                what actually happened. Permanent. Editing or deleting a
                                   visit NEVER moves a place between Want to try and Been.
 
@@ -1871,7 +1906,7 @@ function retryCloudInit(){
     Sync.retrying = false;
     pendingFlushed = false; pendingFlush();
     syncBanner(); render();
-    toast('Back online — syncing');
+    toast('Back online, syncing');
   }).catch(function(){
     Sync.retrying = false; syncBanner();
   });
@@ -1885,13 +1920,13 @@ function syncBanner(){
   if (!b) return;
   var msg = '';
   if (!window.FIREBASE_CONFIG || !tableKey()){
-    msg = 'Local only — open your invite link to sync';
+    msg = 'Local only, open your invite link to sync';
   } else if (Sync.blocked){
-    msg = 'Sync blocked — check the table code in Settings';
+    msg = 'Sync blocked, check the table code in Settings';
   } else if (Store.mode !== 'cloud'){
-    msg = Sync.retrying ? 'Reconnecting…' : 'Offline — changes saved on this phone';
+    msg = Sync.retrying ? 'Reconnecting…' : 'Offline, changes saved on this phone';
   } else if (!Sync.connected){
-    msg = 'Offline — changes saved on this phone';
+    msg = 'Offline, changes saved on this phone';
   } else {
     var n = pendingCount();
     if (n) msg = 'Syncing ' + n + (n === 1 ? ' change…' : ' changes…');
@@ -2041,7 +2076,7 @@ function cuisineEmoji(cuisine){
   for (var i=0;i<CUISINE_EMOJI.length;i++){ if (n.indexOf(CUISINE_EMOJI[i][0]) !== -1) return CUISINE_EMOJI[i][1]; }
   return '🍽️';
 }
-function priceLabel(lvl){ return lvl == null ? '?' : ('$'.repeat(lvl)); }
+function priceLabel(lvl){ return lvl == null ? '' : ('$'.repeat(lvl)); }   // unknown says nothing; callers check first
 function haversine(a, b){
   if (!a || !b) return null;
   var R = 6371, toR = Math.PI/180;
@@ -2054,6 +2089,14 @@ function haversine(a, b){
    10km, whole km beyond, because the x2.2 straight-line fudge does not deserve false precision
    at range. Review count is parenthesised and thousands-separated, Uber-style; a count of zero
    renders nothing at all, since "(0)" reads worse than silence. */
+/* Google's catch-all type says nothing on a card; the editable field still shows it */
+function kindOf(x){ return /^restaurant$/i.test(x.cuisine || '') ? '' : (x.cuisine || ''); }
+/* "499 min" is not how anyone says a long drive */
+function driveText(m){
+  if (m < 90) return m + ' min';
+  var h = Math.round(m/30)/2;
+  return Math.floor(h) + (h % 1 ? '\u00bd' : '') + ' hr';
+}
 function ratingCountLabel(n){
   if (n == null || !(n > 0)) return '';
   return '(' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ')';
@@ -2474,7 +2517,7 @@ function nearbyRadiusM(){
    button isn't rendered at all. */
 function picksBtnHtml(){
   var n = poolCount();
-  return '<button class="findbtn homebtn" id="findbtn">'+esc(picksLabel())
+  return '<button class="findbtn homebtn'+(n ? '' : ' none')+'" id="findbtn">'+esc(picksLabel())
     + '<span class="btnsub">'+n+' place'+(n===1?'':'s')+' in the running</span></button>';
 }
 /* Tapping this opens the guided flow — it never fires a search on tap, so the subtitle
@@ -2888,11 +2931,11 @@ function openUntil(h, day, m){
 }
 function answerMeta(p){
   var bits = [];
-  if (p.cuisine) bits.push(esc(p.cuisine));
+  if (kindOf(p)) bits.push(esc(kindOf(p)));
   if (p.priceLevel != null) bits.push('<span class="pricebadge">' + priceLabel(p.priceLevel) + '</span>');
   if (p.suburb) bits.push(esc(p.suburb));
-  if (p.rating) bits.push('\u2605 ' + p.rating + ' ' + ratingCountLabel(p.ratingCount));
-  return bits.join('<span class="sep">\u00b7</span>');
+  if (p.rating) bits.push('\u2605\u00a0' + p.rating + '\u00a0' + ratingCountLabel(p.ratingCount));
+  return bits.join('<span class="sep">\u00b7</span><wbr>');
 }
 function answerCard(p, lines){
   return '<div class="anscard" data-rail="' + esc(p.id) + '" role="button" tabindex="0" aria-label="' + esc(p.name) + ', details">'
@@ -2901,10 +2944,11 @@ function answerCard(p, lines){
     + (p.notes ? '<div class="ansnote">&ldquo;' + esc(p.notes) + '&rdquo;</div>' : '') + '</div>';
 }
 function pickedHtml(pk, now){
-  var p = pk.p, today = endOfDay(now) === endOfDay(new Date(pk.until)), dm = driveMins(p);
+  var p = pk.p, today = endOfDay(now) === endOfDay(new Date(pk.until)), dm = driveMins(p), h = today && hoursNow(p);
+  var till = h ? openUntil(h, now.getDay(), now.getHours()*60 + now.getMinutes()) : '';
   fillPhotos([p]);
   return '<h2 class="anshead">You&rsquo;re going here' + (pk.slot ? ' <small>' + esc(pk.slot) + ' ' + (today ? 'today' : localDayOf(new Date(pk.until)) - localDayOf(now) === 1 ? 'tomorrow' : 'coming up') + '</small>' : '') + '</h2>'
-    + answerCard(p, dm != null ? [dm + ' min drive'] : [])
+    + answerCard(p, [dm != null ? driveText(dm) + ' drive' : '', till ? 'Open till ' + till : ''].filter(Boolean))
     + '<a class="findbtn ansgo" target="_blank" rel="noopener" href="' + esc(directionsUrl(p)) + '">Directions</a>'
     + '<div class="ansrow"><button class="surprisebtn slim" id="answent">We went</button>'
     + '<button class="surprisebtn slim" id="anschange">Change</button></div>';
@@ -2913,12 +2957,13 @@ function answerHtml(now){
   var pk = pickedNow(now);
   if (pk) return pickedHtml(pk, now);
   var a = currentAnswer(now), p = a.main;
-  var html = '<div class="ansbar"><button class="chip" id="ansslot" aria-label="' + a.slot.label + ', tap for the next meal">' + a.slot.label + ' &#8635;</button>'
+  var html = '<div class="mealbar"><button class="chip" id="ansslot" aria-label="' + a.slot.label + ', tap for the next meal">' + a.slot.label + ' &#8635;</button>'
     + '<button class="chip' + (a.kid ? ' on' : '') + '" id="anskid" aria-pressed="' + (a.kid ? 'true' : 'false') + '">With a little one</button></div>';
   if (!p){
     return html + '<div class="relax"><p>' + (a.skipped
         ? 'That&rsquo;s everything that fits. You&rsquo;ve said not today to ' + a.skipped + '.</p><button class="relaxchip" id="ansreset">Show them again</button>'
         : 'Nothing on your list fits ' + a.slot.label.toLowerCase() + '.</p><button class="relaxchip" id="ansnext">Try the next meal</button>')
+      + (a.kid ? '<button class="relaxchip" data-kidoff>Include places not marked kid-friendly</button>' : '')
       + '</div>';
   }
   fillPhotos([p].concat(a.backups));
@@ -2926,7 +2971,7 @@ function answerHtml(now){
   var leaveNow = a.slot.d === 0 && t.leave <= now.getHours()*60 + now.getMinutes();
   var lines = [];
   /* to five minutes: the drive is a straight-line estimate and can't carry more than that */
-  if (dm != null) lines.push('<b>' + (leaveNow ? 'Leave now' : 'Leave about ' + minsText(Math.floor(t.leave/5)*5)) + '</b>, there around ' + minsText(Math.ceil(t.arrive/5)*5) + ' (' + dm + ' min drive)');
+  if (dm != null) lines.push('<b>' + (leaveNow ? 'Leave now' : 'Leave about ' + minsText(Math.floor(t.leave/5)*5)) + '</b>, there around ' + minsText(Math.ceil(t.arrive/5)*5) + ' (' + driveText(dm) + ' drive)');
   var asking = answerAsked[p.id] === 'asking';
   lines.push(asking ? 'Checking their hours&hellip;'
     : (till ? 'Open till ' + till : 'Open') + (liveHours[p.id] ? ', checked today' : ' by their usual hours'));
@@ -2940,7 +2985,7 @@ function answerHtml(now){
       var bm = driveMins(b);
       return '<button class="ansalt" data-ansalt="' + esc(b.id) + '">' + photoHtml(b, 'ansthumb')
         + '<span class="ansaltbody"><span class="ansaltname">' + esc(b.name) + '</span><span class="ansaltmeta">'
-        + [esc(b.cuisine || ''), esc(b.suburb || ''), bm != null ? bm + ' min' : ''].filter(Boolean).join('<span class="sep">\u00b7</span>')
+        + [esc(kindOf(b)), bm != null ? driveText(bm) : '', esc(b.suburb || '')].filter(Boolean).join('<span class="sep">\u00b7</span>')
         + '</span></span></button>';
     }).join('');
   }
@@ -3013,7 +3058,7 @@ function popularRail(){
       + photoHtml(r, 'railphoto').replace(/<\/div>$/,
           '<button class="railsave" data-railsave="'+esc(r.placeId)+'" aria-label="Save '+esc(r.name)+'">+</button></div>')
       + '<div class="railname">'+esc(r.name)+'</div>'
-      + '<div class="railmeta">&#9733; '+r.rating+' ('+r.ratingCount+') · '+priceLabel(r.priceLevel)+'</div></div>';
+      + '<div class="railmeta">&#9733; '+r.rating+' '+ratingCountLabel(r.ratingCount)+(r.priceLevel != null ? ' · '+priceLabel(r.priceLevel) : '')+'</div></div>';
   });
   /* up to RAIL_MAX_CLICKS taps, each revealing RAIL_STEP more; hide once capped or nothing left.
      With a tile on, "Show more" is offered ONLY when the filtered pool already holds more --
@@ -3352,7 +3397,7 @@ function renderDiscovery(host){
   if (nearby.error){
     host.innerHTML = '<div class="relax"><p>Couldn’t reach Google.</p>'
       + '<button class="relaxchip" id="nearbyretry">Try again</button>'
-      + '<button class="relaxclear" id="nearbyback">back to your list</button></div>';
+      + '<button class="relaxclear" id="nearbyback">Back to your list</button></div>';
     return;
   }
   if (nearby.stage === 'final'){ renderFinal(host); return; }
@@ -3360,7 +3405,7 @@ function renderDiscovery(host){
 }
 function renderBroadSkeleton(host){
   var rows = '';
-  for (var i=0;i<6;i++) rows += '<div class="skelrow"></div>';
+  for (var i=0;i<2;i++) rows += '<div class="skelrow big"></div><div class="skelrow line"></div><div class="skelrow line short"></div>';
   host.innerHTML = '<div class="stagelabel">Finding somewhere new…</div>' + rows;
 }
 function rouletteLabel(type){
@@ -3381,8 +3426,8 @@ function renderBroad(host){
     host.innerHTML = answerBarHtml() + '<div class="relax"><p>' + msg + '</p>'
       + (loosen ? '<button class="relaxchip" data-drelax="' + loosen.key + '">' + loosen.label + '</button>' : '')
       + (!nearby.wide ? '<button class="relaxchip" id="nearbywiden">Search wider</button>' : '')
-      + '<button class="relaxclear" id="nflowedit">change the answers</button>'
-      + '<button class="relaxclear" id="nearbyback">back to your list</button></div>';
+      + '<button class="relaxclear" id="nflowedit">Change the answers</button>'
+      + '<button class="relaxclear" id="nearbyback">Back to your list</button></div>';
     return;
   }
   var cnt = Object.keys(nearby.selected).length;
@@ -3390,7 +3435,7 @@ function renderBroad(host){
     /* Show "shown of found" once there is more behind Show more. Without it a short page is
        indistinguishable from a thin area -- and it makes the page size visible, which is how
        a stale cached build gets spotted from the outside. */
-    + '<div class="stagelabel">The field \u00b7 ' + nearby.broad.length
+    + '<div class="stagelabel">' + nearby.broad.length
     + ((nearby.cands && nearby.cands.length > nearby.broad.length) ? ' of ' + nearby.cands.length : '')
     + ' new within ' + km + ' km</div>';
   html += '<div class="brlist">';
@@ -3451,20 +3496,20 @@ function renderFinal(host){
      search invisibly and one lonely card looks like a bug instead of tight answers */
   var n = nearby.final.length;
   var html = answerBarHtml()
-    + '<div class="stagelabel">' + (n >= 3 ? 'Your three · tap one, or spin'
+    + '<div class="stagelabel">' + (n >= 3 ? 'Tap one, or spin for it'
         : 'Only ' + n + ' fit' + (n === 1 ? 's' : '') + ' those answers') + '</div><div class="options">';
   nearby.final.forEach(function(r){
     var bits = [];
-    if (r.cuisine) bits.push(esc(r.cuisine));
-    bits.push('<span class="pricebadge">' + priceLabel(r.priceLevel) + '</span>');
-    if (r.kidFriendly) bits.push('<span class="kidbadge">kid-ok</span>');
+    if (kindOf(r)) bits.push(esc(kindOf(r)));
+    if (r.priceLevel != null) bits.push('<span class="pricebadge">' + priceLabel(r.priceLevel) + '</span>');
+    if (r.kidFriendly) bits.push('<span class="kidbadge">Kid-friendly</span>');
     var meta2 = [];
     if (r.suburb) meta2.push(esc(r.suburb));
-    var dm = driveMins(r); if (dm != null) meta2.push(dm + ' min drive');
-    if (r.rating) meta2.push('<span class="ratebadge">★ ' + r.rating + (r.ratingCount?' ('+r.ratingCount+')':'') + '</span>');
+    var dm = driveMins(r); if (dm != null) meta2.push(driveText(dm) + ' drive');
+    if (r.rating) meta2.push('<span class="ratebadge">★ ' + r.rating + ' ' + ratingCountLabel(r.ratingCount) + '</span>');
     html += '<div class="optcard ncard" data-fopen="' + esc(r.placeId) + '" role="button" tabindex="0"'
       + ' aria-label="' + esc(r.name) + '"><div class="ntop">'
-      + photoHtml(r, 'photo').replace(/<\/div>$/, '<span class="newbadge">new</span></div>')
+      + photoHtml(r, 'photo').replace(/<\/div>$/, '<span class="newbadge">New</span></div>')
       + '<div class="optbody"><div class="name">' + esc(r.name) + '</div>'
       + '<div class="meta">' + bits.join('<span class="sep">·</span>') + '</div>'
       + '<div class="meta">' + meta2.join('<span class="sep">·</span>') + '</div></div></div></div>';
@@ -3478,7 +3523,7 @@ function renderFinal(host){
       + (!nearby.wide ? '<button class="relaxchip" id="nearbywiden">Search wider</button>' : '')
       + '</div>';
   }
-  html += '<button class="findagain" id="nbackbroad">back to the long list</button>';
+  html += '<button class="findagain" id="nbackbroad">Back to the long list</button>';
   host.innerHTML = html;
 }
 
@@ -3615,7 +3660,7 @@ function renderFilterSheet(){
   } else if (fs.kind === 'cuisine'){
     var counts = {};
     placesArr().forEach(function(p){ if (!isBeen(p) && !p.blocked && p.cuisine) counts[p.cuisine] = (counts[p.cuisine]||0)+1; });
-    var keys = Object.keys(counts).sort();
+    var keys = Object.keys(counts).sort(function(a, b){ return counts[b] - counts[a] || strCmp(a, b); });   // most first: 40 cuisines, half with one place
     html = keys.length
       ? '<div class="fs-list">' + keys.map(function(c){
           return '<div class="fs-row'+(d.cuisines[c]?' on':'')+'" data-fsv="'+esc(c)+'"'
@@ -3761,7 +3806,7 @@ function renderFlow(){
       + '<button class="fs-pill dice'+(d.cuisineOverride?' on':'')+'" id="flow-dice">\u{1F3B2} '
       +   (d.cuisineOverride ? esc(rouletteLabel(d.cuisineOverride)) : 'Surprise me')
       + '</button></div>'
-      + '<div class="flownote">Pick as many as you like — or none, for anything.</div>';
+      + '<div class="flownote">Pick as many as you like, or none, for anything.</div>';
   } else if (st.key === 'price'){
     html = '<div class="fs-pills">'
       + [1,2,3].map(function(pl){ return flPill('price', pl, '$'.repeat(pl), !!d.prices[pl]); }).join('')
@@ -3858,12 +3903,11 @@ function answerBarHtml(){
   if (!discAns) return '';
   var parts = FLOW_STEPS.map(function(s){
     return '<button class="anschip'+(answerIsSet(discAns, s.key) ? '' : ' off')+'" data-flowstep="'+s.key+'">'
-      + esc(answerLabel(discAns, s.key)) + '</button>';
+      + esc(answerLabel(discAns, s.key)) + '<span class="caret">&#9660;</span></button>';
   });
   if (openNow) parts.push('<button class="anschip fromchip" data-fs="more">Open now</button>');
   if (mealOn)  parts.push('<button class="anschip fromchip" data-fs="more">'+esc(mealVerb())+' hours</button>');
-  return '<div class="ansbar">' + parts.join('<span class="anssep">·</span>')
-    + '<span class="ansedit">tap to change</span></div>';
+  return '<div class="ansbar">' + parts.join('') + '</div>';
 }
 /* Rather than dead-ending on an empty result, offer to loosen the answer that bit hardest.
    Measuring which one actually recovers the most would cost a Google call per option, so
@@ -3940,7 +3984,7 @@ function saveFromRail(placeId){
      the milestone must fire exactly once, on the save that crosses it */
   if (before + 1 === BUILD_TARGET){
     confetti(true);
-    toast('That\u2019s ' + BUILD_TARGET + ' \u2014 you\u2019re ready to pick');
+    toast('That\u2019s ' + BUILD_TARGET + ', you\u2019re ready to pick');
   } else {
     toast(r.name + ' saved');
   }
@@ -4002,8 +4046,8 @@ function idleHomeHtml(){
    idle defence: while a tile is set, THIS page is what renders. */
 function tilePageCard(p){
   var bits = [];
-  if (p.rating) bits.push('\u2605 ' + p.rating + (p.ratingCount ? ' (' + p.ratingCount + ')' : ''));
-  bits.push(priceLabel(p.priceLevel));
+  if (p.rating) bits.push('\u2605 ' + p.rating + ' ' + ratingCountLabel(p.ratingCount));
+  if (p.priceLevel != null) bits.push(priceLabel(p.priceLevel));
   if (p.suburb) bits.push(esc(p.suburb));
   if (p.star) bits.push('<span class="starbadge">&#11088;</span>');
   return '<div class="listcard' + (isBeen(p) ? ' been' : '') + '" data-rail="' + esc(p.id) + '"'
@@ -4014,8 +4058,8 @@ function tilePageCard(p){
 }
 function tilePageFindCard(r){
   var bits = [];
-  if (r.rating) bits.push('\u2605 ' + r.rating + (r.ratingCount ? ' (' + r.ratingCount + ')' : ''));
-  bits.push(priceLabel(r.priceLevel));
+  if (r.rating) bits.push('\u2605 ' + r.rating + ' ' + ratingCountLabel(r.ratingCount));
+  if (r.priceLevel != null) bits.push(priceLabel(r.priceLevel));
   if (r.suburb) bits.push(esc(r.suburb));
   return '<div class="listcard" data-tilerec="' + esc(r.placeId) + '"'
     + ' role="button" tabindex="0" aria-label="' + esc(r.name) + '">'
@@ -4054,7 +4098,7 @@ function renderTilePage(host){
     } else if (!e || e.loading){
       html += '<div class="railnone">Finding spots\u2026</div>';
     } else if (e.error){
-      html += '<div class="railnone">Google search failed \u2014 try again later.</div>';
+      html += '<div class="railnone">Google search failed, try again later.</div>';
     } else {
       html += tileNote('nearby today');
     }
@@ -4063,7 +4107,7 @@ function renderTilePage(host){
   } else if (def && !def[2]){
     /* Wings / Bubble tea: no Places type -- see CUISINE_TILES for why guessing one is worse */
     html += '<div class="railnone">Google can\u2019t filter ' + esc(tile).toLowerCase()
-      + ' as a category, so this page is your own list. Somewhere new (the + button) can still hunt.</div>';
+      + ' as a category, so this page is your own list. Somewhere new (tap Add) can still hunt.</div>';
   }
   host.innerHTML = html;
   loadTilePool(tile);
@@ -4074,25 +4118,25 @@ function renderOptions(host){
   /* pick, then spin (wave 18): tick up to LIST_PICK_MAX of the batch, then spin those. A
      lone option has nothing to spin against, so it stays a plain tap-to-open card. */
   var one = live.length === 1;
-  var html = '<div class="optlabel">' + (one ? 'Only one fits right now'
+  var html = '<button class="tileback" id="drawback">&#8249; Home</button><div class="optlabel">' + (one ? 'Only one fits right now'
              : 'Tick up to ' + LIST_PICK_MAX + ', then spin') + '</div><div class="options' + (one ? '' : ' grid') + '">';
   live.forEach(function(id){
     var p = place(id), sel = !one && !!draw.sel[id];
-    var bits = [];
+    var bits = [], dm = driveMins(p);
     if (p.rating) bits.push('<span class="ratebadge">★ '+p.rating+'</span>');
-    bits.push('<span class="pricebadge">'+priceLabel(p.priceLevel)+'</span>');
-    if (p.cuisine) bits.push(esc(p.cuisine));
-    if (p.suburb) bits.push(esc(p.suburb));
-    var dm = driveMins(p); if (dm != null) bits.push(dm+' min drive');
+    if (dm != null) bits.push(driveText(dm));
+    if (p.priceLevel != null) bits.push('<span class="pricebadge">'+priceLabel(p.priceLevel)+'</span>');
+    var kind = [esc(kindOf(p)), esc(p.suburb||'')].filter(Boolean).join('<span class="sep">·</span>');
     html += '<div class="optcard'+(sel?' osel':'')+'" data-opt="'+id+'" tabindex="0" aria-label="'+esc(p.name)+'"'
       + (one ? ' role="button"' : ' role="checkbox" aria-checked="'+(sel?'true':'false')+'"') + '>'
       + (one ? '' : '<span class="ltick'+(sel?' sel':'')+'" aria-hidden="true"><span>'+(sel?'✓':'')+'</span></span>')
       + photoHtml(p, 'photo')
       + '<div class="optbody"><div class="name">'+esc(p.name)+'</div>'
+      + '<div class="meta">'+kind+'</div>'
       + '<div class="meta">'+bits.join('<span class="sep">·</span>')+'</div></div></div>';
   });
   html += '</div>';
-  html += '<button class="findagain" id="findagain">start over</button>';
+  html += '<button class="findagain" id="findagain">Show me others</button>';
   html += '<div id="optpickbar">' + pickBarHtml(pickedOptions().length, 'o') + '</div>';
   host.innerHTML = html;
 }
@@ -4135,7 +4179,7 @@ function renderRelaxation(host){
     var best = tries[0];
     html += '<button class="relaxchip" data-relax="'+best.key+'">'+best.label+' (+'+best.n+')</button>';
   }
-  html += '<button class="relaxclear" id="relax-clear">clear all filters</button>' + somewhereNewBtnHtml() + '</div>';
+  html += '<button class="relaxclear" id="relax-clear">Clear all filters</button>' + somewhereNewBtnHtml() + '</div>';
   host.innerHTML = html + railHtml;
   loadPopularRail();
 }
@@ -4245,7 +4289,6 @@ function renderList(){
     : '';
   var all = placesArr().filter(function(p){ return which === 'been' ? isBeen(p) : !isBeen(p); });
   var arr = filtering ? listFiltered() : all;
-  var total = arr.length;
   var q = listQuery.trim().toLowerCase();
   if (q){
     arr = arr.filter(function(p){
@@ -4254,7 +4297,7 @@ function renderList(){
     });
   }
   document.getElementById('listcount').innerHTML = filtering
-    ? 'Showing ' + arr.length + ' of ' + all.length + ' \u00b7 filters on' : '';
+    ? 'Showing ' + arr.length + ' of ' + all.length : '';
   var now = new Date();
   readLiveHours();
   arr.sort(activeSort().key === 'open' ? openFirst(now) : activeSort().cmp);
@@ -4265,10 +4308,10 @@ function renderList(){
     /* "nothing matched" and "nothing here yet" are different problems with different fixes */
     host.innerHTML = '<div class="empty-list">'
       + (q ? 'No matches for &ldquo;' + esc(listQuery.trim()) + '&rdquo;'
-             + (total ? '<br><br>' + total + (total === 1 ? ' place is' : ' places are') + ' in this list.' : '')
-           : filtering ? 'Nothing on the list fits these filters.<br><br>Clear all, or loosen one, to see more.'
+             + '<br><button class="relaxchip" data-clearsearch>Clear search</button>'
+           : filtering ? 'Nothing on the list fits these filters.<br><button class="relaxchip" data-clearfilters>Clear all filters</button>'
            : (which === 'been' ? 'No visits logged yet. Places you mark as visited land here.'
-                               : 'No places yet. Tap + to add the first one you want to try.')) + '</div>';
+                               : 'No places yet. Tap Add to save the first one you want to try.')) + '</div>';
     return;
   }
   host.innerHTML = arr.map(function(p){
@@ -4284,11 +4327,11 @@ function renderList(){
     } else if (n){
       what.push('been ' + n + (n === 1 ? ' time' : ' times'));   // a revived place keeps its history visible
     }
-    if (p.cuisine) what.push(esc(p.cuisine));
+    if (kindOf(p)) what.push(esc(kindOf(p)));
     if (p.suburb) what.push(esc(p.suburb));
     if (p.blocked) when.push('<span class="blockedbadge">ruled out</span>');
     if (p.rating) when.push('\u2605 ' + p.rating);
-    if (mins != null) when.push(mins + ' min');
+    if (mins != null) when.push(driveText(mins));
     if (hrs) when.push(hrs);
     var dot = '<span class="sep">·</span>';
     var sel = !!listSel[p.id];
@@ -4318,6 +4361,21 @@ function sameCtx(a, b){
   return a.src === 'saved' ? (b.src === 'saved' && a.id === b.id)
                            : (b.src === 'nearby' && a.rec && b.rec && a.rec.placeId === b.rec.placeId);
 }
+/* the last wedge sits beside the first, so on a wheel of 7 the colours would repeat there */
+function wedgeColor(i, n){
+  return WEDGE[(i === n-1 && i && i % WEDGE.length === 0) ? 2 : i % WEDGE.length];
+}
+/* Names run along the spoke, ending at the rim: across the wedge, eight of them ran over
+   their neighbours. The left half is turned round so it reads the right way up at rest. */
+function wedgeLabel(entry, mid){
+  var MAX = 13, R = 150, chars = Array.from(entry.label), left = mid > 180;
+  var name = chars.length > MAX ? chars.slice(0, MAX-1).join('').trim() + '…' : entry.label;
+  var a = mid*Math.PI/180, x = (R*Math.sin(a)).toFixed(1), y = (-R*Math.cos(a)).toFixed(1);
+  var em = entry.emoji || '';
+  return '<text x="'+x+'" y="'+y+'" text-anchor="'+(left?'start':'end')+'" dominant-baseline="central" font-size="12.5" font-weight="800" fill="#0A0A0A"'
+    + ' transform="rotate('+((left ? mid+90 : mid-90) % 360).toFixed(1).replace(/\.0$/, '')+' '+x+' '+y+')">'
+    + (left ? em+(em?' ':'')+esc(name) : esc(name)+(em?' ':'')+em) + '</text>';
+}
 function openWheel(entries, onPick){
   entries = (entries||[]).filter(Boolean);
   if (entries.length < 2){ if (entries.length === 1) onPick(entries[0].value); return; }
@@ -4325,13 +4383,9 @@ function openWheel(entries, onPick){
   for (var i=0;i<n;i++){
     var a0 = (i*wA-90)*Math.PI/180, a1 = ((i+1)*wA-90)*Math.PI/180, R=160;
     var x1=R*Math.cos(a0), y1=R*Math.sin(a0), x2=R*Math.cos(a1), y2=R*Math.sin(a1);
-    var color = WEDGE[i % WEDGE.length];
+    var color = wedgeColor(i, n);
     parts += '<path d="M0,0 L'+x1.toFixed(1)+','+y1.toFixed(1)+' A'+R+','+R+' 0 '+(wA>180?1:0)+',1 '+x2.toFixed(1)+','+y2.toFixed(1)+' Z" fill="'+color+'" stroke="#0A0A0A" stroke-width="2"/>';
-    var mid = i*wA+wA/2, midRad=(mid-90)*Math.PI/180, tr=98, tx=tr*Math.cos(midRad), ty=tr*Math.sin(midRad);
-    var label = entries[i].label, maxCh=13;
-    if (label.length > maxCh) label = Array.from(label).slice(0,maxCh-1).join('')+'…';
-    var em = entries[i].emoji ? entries[i].emoji+' ' : '';
-    parts += '<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="800" fill="#0A0A0A" transform="rotate('+mid.toFixed(1)+' '+tx.toFixed(1)+' '+ty.toFixed(1)+')">'+em+esc(label)+'</text>';
+    parts += wedgeLabel(entries[i], i*wA+wA/2);
   }
   svg.innerHTML = parts;
   document.getElementById('wheelrot').style.transform = 'rotate('+wheelState.angle+'deg)';
@@ -4397,20 +4451,22 @@ function openResult(ctx){
   document.getElementById('res-photo').innerHTML = photoHtml(p, 'res-photo').replace(/^<div class="res-photo">|<\/div>$/g,'');
   document.getElementById('res-name').textContent = p.name;
   var meta = [];
-  if (p.cuisine) meta.push(p.cuisine);
-  meta.push(priceLabel(p.priceLevel));
+  if (kindOf(p)) meta.push(kindOf(p));
+  if (p.priceLevel != null) meta.push(priceLabel(p.priceLevel));
   if (p.suburb) meta.push(p.suburb);
-  var dm = driveMins(p); if (dm != null) meta.push(dm+' min drive');
-  if (p.rating) meta.push('★ '+p.rating+(p.ratingCount?' ('+p.ratingCount+')':''));
-  document.getElementById('res-meta').textContent = meta.join('  ·  ');
+  var dm = driveMins(p); if (dm != null) meta.push(driveText(dm));
+  if (p.rating) meta.push('★ '+p.rating+' '+ratingCountLabel(p.ratingCount));
+  document.getElementById('res-meta').textContent = meta.map(function(m){ return m.replace(/ /g, '\u00a0'); }).join(' · ');   // break between facts, never inside one
 
   /* No choose step any more (wave 18): straight to Directions / Call / Mark visited. A
      discovery place that isn't on the list yet gets Save to your list. */
   document.getElementById('res-actions').style.display = '';
   document.getElementById('res-save').style.display =
     (ctx.src === 'nearby' && !ctx.savedId && !savedIdForPlaceId(p.placeId)) ? '' : 'none';
-  document.getElementById('res-back').textContent = ctx.from === 'list' ? 'back to your list'
-    : (ctx.src === 'saved' && draw.active ? 'back to the picks' : 'back');
+  document.getElementById('res-back').textContent = ctx.from === 'list' ? 'Back to your list' : 'Back to the picks';
+  /* with nowhere particular to go back to, the X already does this */
+  document.getElementById('res-back').style.display = ctx.from === 'list' || (ctx.src === 'saved' && draw.active) ? '' : 'none';
+  document.getElementById('res-done').style.display = ctx.from === 'list' || draw.active || nearby.active ? '' : 'none';
   fillResActions(p);
   document.getElementById('result-overlay').classList.add('show');
   document.querySelector('#result-overlay .sheet').scrollTop = 0;   // always open showing the top, not scrolled to the buttons
@@ -4478,7 +4534,7 @@ function paintTaste(notes){
 function stampOpen(el, cls, text){ el.className = 'openline'+(cls?' '+cls:''); el.textContent = text; }
 function storedOpenLabel(p){
   if (openRightNow(p)) return { cls:'open', text:'Open now (based on saved hours)' };
-  if (!(p.hours && p.hours.periods)) return { cls:'', text:'Hours unknown — worth a quick call' };
+  if (!(p.hours && p.hours.periods)) return { cls:'', text:'Hours unknown, worth a quick call' };
   return { cls:'shut', text:'Looks closed now (based on saved hours)' };
 }
 function runOpenCheck(ctx, p){
@@ -4493,7 +4549,7 @@ function runOpenCheck(ctx, p){
   Places.openCheck(p.placeId).then(function(r){
     if (!sameCtx(draw.pick, ctx)) return;             // user moved on
     if (r.businessStatus === 'CLOSED_PERMANENTLY'){
-      stampOpen(el, 'shut', 'Permanently closed — pick another');
+      stampOpen(el, 'shut', 'Permanently closed, pick another');
       return;
     }
     var coh = r.currentOpeningHours;
@@ -4628,7 +4684,7 @@ function chooseSuggestion(pid){
         .catch(function(){ addFlow.chosen = rec; renderConfirm(rec); });
     } else { addFlow.chosen = rec; renderConfirm(rec); }
   }).catch(function(){
-    toast('Could not load details — add by name');
+    toast('Could not load details, add by name');
     document.getElementById('add-confirm').style.display = 'none';
   });
 }
@@ -4687,7 +4743,7 @@ function hoursLineHtml(p){
   var per = p.hours && p.hours.periods;
   if (!per || !per.length){
     return '<div class="d-hours"><div class="hline">Hours unknown'
-      + (p.placeId ? ' &mdash; tap Refresh details' : '') + '</div></div>';
+      + (p.placeId ? ', tap Refresh details' : '') + '</div></div>';
   }
   var open = openRightNow(p), cls = open ? 'open' : 'shut', label;
   if (open){
@@ -4754,10 +4810,10 @@ function visitHistoryHtml(p){
     var date = shortDate(v.at) || 'unknown date';
     var stars = v.rating ? '<span class="vstars">' + '★'.repeat(v.rating) + '</span>' : '';
     var worth = v.worth == null ? ''
-      : '<span class="vworth' + (v.worth ? '' : ' no') + '">' + (v.worth ? 'worth a return' : 'not again') + '</span>';
+      : '<span class="vworth' + (v.worth ? '' : ' no') + '">' + (v.worth ? 'Worth going back' : 'Not again') + '</span>';
     return '<div class="visitrow">'
       + '<div class="vtop"><span class="vdate">' + esc(date) + '</span>' + stars + worth
-      +   '<button class="vedit" data-vedit="' + esc(v.vid) + '">edit</button></div>'
+      +   '<button class="vedit" data-vedit="' + esc(v.vid) + '">Edit</button></div>'
       + (v.notes ? '<div class="vnotes">' + esc(v.notes) + '</div>' : '')
       + (memberName(v.by) ? '<div class="vby">logged by ' + esc(memberName(v.by)) + '</div>' : '')
       + '</div>';
@@ -4772,23 +4828,23 @@ function openDetail(id){
   var sheet = document.getElementById('detail-sheet');
 
   var meta = [];
-  if (p.rating != null) meta.push('<span class="rate">' + p.rating + ' ★</span>' + (p.ratingCount ? ' (' + p.ratingCount + ')' : ''));
+  if (p.rating != null) meta.push('<span class="rate">' + p.rating + '\u00a0★</span>\u00a0' + ratingCountLabel(p.ratingCount));
   if (p.priceLevel != null) meta.push(priceLabel(p.priceLevel));
-  if (p.cuisine) meta.push(esc(p.cuisine));
+  if (kindOf(p)) meta.push(esc(kindOf(p)));
   if (p.suburb) meta.push(esc(p.suburb));
-  var dm = driveMins(p); if (dm != null) meta.push(dm + ' min drive');
+  var dm = driveMins(p); if (dm != null) meta.push(driveText(dm).replace(' ', '\u00a0'));
 
-  var acts = '<a class="actbtn" id="d-directions" target="_blank" rel="noopener">Directions</a>';
-  if (p.phone)   acts += '<a class="actbtn call" href="tel:' + esc(p.phone.replace(/\s/g,'')) + '">Call</a>';
+  var acts = '<a class="actbtn go" id="d-directions" target="_blank" rel="noopener">Directions</a>';
+  if (p.phone)   acts += '<a class="actbtn" href="tel:' + esc(p.phone.replace(/\s/g,'')) + '">Call</a>';
   var site = safeUrl(p.website);
-  if (site) acts += '<a class="actbtn" style="background:var(--raised-hi); color:var(--ink)" href="' + esc(site) + '" target="_blank" rel="noopener">Website</a>';
+  if (site) acts += '<a class="actbtn" href="' + esc(site) + '" target="_blank" rel="noopener">Website</a>';
 
   sheet.innerHTML =
       photoHtml(p, 'res-photo')
     + '<div class="d-head"><h3>' + esc(p.name) + '</h3>'
     +   '<button class="starbtn' + (p.star ? ' on' : '') + '" id="d-star" '
     +     'aria-label="' + (p.star ? 'Remove from favourites' : 'Add to favourites') + '">&#11088;</button></div>'
-    + (meta.length ? '<div class="d-meta">' + meta.join('<span class="sep">·</span>') + '</div>' : '')
+    + (meta.length ? '<div class="d-meta">' + meta.join('<span class="sep">·</span><wbr>') + '</div>' : '')
     + hoursLineHtml(p)
     + '<div class="actionrow">' + acts + '</div>'
     + (p.address ? '<button class="d-addr" id="d-copyaddr">' + esc(p.address) + '</button>' : '')
@@ -4796,8 +4852,8 @@ function openDetail(id){
     + '<div class="d-sec">' + (n ? 'Been ' + n + (n === 1 ? ' time' : ' times') + lastVisitCaption(p) : 'Visits') + '</div>'
     + visitHistoryHtml(p)
     + '<div class="sheetbtns" style="margin-top:10px">'
-    +   '<button class="primary" id="d-went">' + (n ? 'Log another visit' : 'We went') + '</button>'
-    +   (been ? '<button class="ghost" id="d-revive">Back in the pool</button>' : '')
+    +   '<button class="ghost" id="d-went">' + (n ? 'Log another visit' : 'We went') + '</button>'
+    +   (been ? '<button class="ghost" id="d-revive">Move back to Want to try</button>' : '')
     + '</div>'
 
     + '<details class="d-edit"><summary>Edit details</summary>'
@@ -4812,12 +4868,12 @@ function openDetail(id){
     + '<div class="sheetbtns">'
     +   (p.placeId ? '<button class="ghost" id="d-refresh">Refresh details from Google</button>' : '')
     +   (p.blocked
-          ? '<button class="ghost" id="d-unblock">Back in the rotation</button>'
+          ? '<button class="ghost" id="d-unblock">Suggest it again</button>'
           /* "Not for us" only sets blocked:true — the place stays on the list with a
              "ruled out" badge and is skipped by suggestions. It is reversible, so it is
              NOT a danger button; styling it like Remove made the two read as the same
              action. Remove is the only one that actually deletes. */
-          : '<button class="ghost" id="d-block">Not for us — stop suggesting</button>')
+          : '<button class="ghost" id="d-block">Not for us, stop suggesting it</button>')
     +   '<button class="danger" id="d-remove">Remove from list</button>'
     +   '<button class="quiet" id="d-close">Close</button>'
     + '</div>';
@@ -4840,7 +4896,7 @@ function saveDetail(){
 }
 function refreshDetail(){
   var id = detailId, p = place(id); if (!p) return;
-  if (!placesKeyReady() || !p.placeId){ toast('Places key not set — can\'t refresh'); return; }
+  if (!placesKeyReady() || !p.placeId){ toast('Places key not set, can\'t refresh'); return; }
   toast('Refreshing…');
   Places.details(p.placeId, uid()).then(function(rec){
     var patch = {};
@@ -4883,7 +4939,7 @@ function renderVisitPicks(){
     var want = b.dataset.worth === 'yes';
     b.classList.toggle('on', visitDraft.worth === want);
   });
-  document.getElementById('v-clearstars').style.visibility = visitDraft.rating == null ? 'hidden' : '';
+  document.getElementById('v-clearstars').style.display = visitDraft.rating == null ? 'none' : 'block';
 }
 function openVisitSheet(id, vid){
   var p = place(id); if (!p) return;
@@ -4925,7 +4981,7 @@ function saveVisit(){
   if (!editing) patch['places/'+id+'/poolState'] = 'been';
   Store.patch(patch);
   closeOverlay('visit-overlay');
-  toast(editing ? 'Visit updated' : 'Logged — moved to Been');
+  toast(editing ? 'Visit updated' : 'Logged, moved to Been');
   if (document.getElementById('detail-overlay').classList.contains('show')) openDetail(id);
 }
 function deleteVisit(){
@@ -4970,7 +5026,7 @@ function mapIdReady(){ return !!(window.MAPS_MAP_ID && window.MAPS_MAP_ID !== 'R
 
 function mapMsg(html, btnLabel, btnFn){
   var el = document.getElementById('mapmsg');
-  el.innerHTML = html + (btnLabel ? '<button id="mapretry">' + esc(btnLabel) + '</button>' : '');
+  el.innerHTML = '<div>' + html + (btnLabel ? '<button id="mapretry">' + esc(btnLabel) + '</button>' : '') + '</div>';
   el.classList.add('show');
   Maps.msgBtn = btnFn || null;
 }
@@ -5162,7 +5218,7 @@ function renderSettings(){
   Object.keys(members).forEach(function(u){ seen[u] = members[u] && members[u].lastWriteAt; });
   placesArr().forEach(function(p){ if (p.by && !(p.by in seen)) seen[p.by] = null; });
   var memberRows = Object.keys(seen).length
-    ? Object.keys(seen).sort().map(function(u){
+    ? Object.keys(seen).filter(function(u){ return u !== 'seed'; }).sort().map(function(u){
         return settingsRow(esc(memberName(u)), seen[u] ? 'last change ' + esc(relTime(seen[u])) : 'has added places');
       }).join('')
     : '<div class="setnote">Nobody has written to this table yet.</div>';
@@ -5188,15 +5244,15 @@ function renderSettings(){
     + '</div></div>'
     + '<div class="kmrow"><div class="field" style="flex:1">'
     +   '<input type="text" id="set-nsadd" maxlength="30" placeholder="Cuisine or word to exclude">'
-    + '</div><button class="sr-act" id="set-nsaddbtn" style="padding:0 10px">Add</button></div>'
+    + '</div><button class="sr-act" id="set-nsaddbtn" style="flex:0 0 auto; min-width:60px; min-height:44px; font-size:14px; font-weight:900; color:var(--acc)">Add</button></div>'
     + '<div class="setnote">Matches anywhere in a place&rsquo;s cuisine, so &ldquo;thai&rdquo; also hides &ldquo;Thai-Malaysian&rdquo;. '
     + 'Applies to your saved list and to Google discovery, on every phone at this table.</div>'
     + '</div>';
 
   /* C. sync + data */
   var connTxt, connCls = '';
-  if (!window.FIREBASE_CONFIG || !code){ connTxt = '<span class="dot-warn">&#9679;</span> Local only — no table code'; }
-  else if (Sync.blocked){ connTxt = '<span class="dot-bad">&#9679;</span> Blocked — the table code was rejected'; connCls = 'warn'; }
+  if (!window.FIREBASE_CONFIG || !code){ connTxt = '<span class="dot-warn">&#9679;</span> Local only, no table code'; }
+  else if (Sync.blocked){ connTxt = '<span class="dot-bad">&#9679;</span> Blocked, the table code was rejected'; connCls = 'warn'; }
   else if (Store.mode === 'cloud' && Sync.connected){ connTxt = '<span class="dot-ok">&#9679;</span> Live'; }
   else { connTxt = '<span class="dot-warn">&#9679;</span> ' + (Sync.retrying ? 'Reconnecting…' : 'Offline'); }
 
@@ -5222,7 +5278,7 @@ function renderSettings(){
   html += '<div class="setsec"><h4>Google Places API</h4>'
     + settingsRow('Key', placesKeyReady()
         ? '<span class="dot-ok">&#9679;</span> Present'
-        : '<span class="dot-bad">&#9679;</span> Not set — add it to places-config.js',
+        : '<span class="dot-bad">&#9679;</span> Not set, add it to places-config.js',
         null, null, placesKeyReady() ? '' : 'warn')
     + (function(){
         /* An explicit, counted way to repair every lapsed photo at once. Browsing repairs
@@ -5231,16 +5287,16 @@ function renderSettings(){
         var miss = photosMissingCount();
         return miss
           ? settingsRow('Missing photos', miss + ' place' + (miss === 1 ? '' : 's')
-              + ' \u2014 up to ' + miss + ' Google lookup' + (miss === 1 ? '' : 's'),
+              + ', up to ' + miss + ' Google lookup' + (miss === 1 ? '' : 's'),
               'set-photofill', 'Fetch')
           : settingsRow('Photos', 'Every place has one');
       })()
     + settingsRow('Calls today', stats.total
-        ? stats.total + ' &mdash; ' + kinds.map(function(k){ return esc(k) + ' ' + stats.byKind[k]; }).join(', ')
+        ? stats.total + ', ' + kinds.map(function(k){ return esc(k) + ' ' + stats.byKind[k]; }).join(', ')
         : 'None yet today')
     + (err ? settingsRow('Last error', esc(err.kind) + ': ' + esc(err.msg) + '<br>' + esc(relTime(err.at)), 'set-clearerr', 'Clear', 'warn') : '')
     + '<div class="setnote">Counts calls from <em>this phone</em> since midnight. It is not the '
-    + 'Cloud Console quota or your bill &mdash; it is here to catch a runaway loop early.</div>'
+    + 'Cloud Console quota or your bill. It is here to catch a runaway loop early.</div>'
     + '</div>';
 
   host.innerHTML = html;
@@ -5505,7 +5561,8 @@ document.getElementById('view-list').addEventListener('click', function(ev){
   /* the list's own filter chips drive the same shared filters as Home (wave 19) */
   var fc = ev.target.closest('[data-fs]'); if (fc){ openFilterSheet(fc.dataset.fs); return; }
   var tg = ev.target.closest('[data-toggle]'); if (tg){ if (tg.dataset.toggle === 'star'){ starOn = !starOn; draw.active = false; render(); } return; }
-  if (ev.target.closest('#listclearfilters')){ clearAllFilters(); draw.active = false; nearby.active = false; render(); return; }
+  if (ev.target.closest('[data-clearsearch]')){ document.getElementById('searchclear').click(); return; }
+  if (ev.target.closest('#listclearfilters') || ev.target.closest('[data-clearfilters]')){ clearAllFilters(); draw.active = false; nearby.active = false; render(); return; }
 });
 
 /* The + is now the one door for "put a new place in front of me": discover somewhere, or
@@ -5538,6 +5595,7 @@ document.getElementById('view-spin').addEventListener('click', function(ev){
     renderSpin();
     return;
   }
+  if (ev.target.closest('#drawback')){ draw.active = false; renderSpin(); window.scrollTo({ top: 0 }); return; }
   if (ev.target.closest('#tileback')){ tile = null; renderSpin(); window.scrollTo({ top: 0 }); return; }
   /* deliberate handoff into the full funnel; setDiscCuisineOverride keeps summary + search in step */
   if (ev.target.closest('#tilemore')){
@@ -5580,7 +5638,7 @@ document.getElementById('view-spin').addEventListener('click', function(ev){
     var ca = currentAnswer(new Date()), si = ca.slots.map(slotId).indexOf(slotId(ca.slot));
     ansSlotId = slotId(ca.slots[(si + 1) % ca.slots.length]); ansPromoted = null; renderSpin(); return;
   }
-  if (ev.target.closest('#anskid')){ lsSet('lt-littleone', withLittleOne() ? '0' : '1'); ansSlotId = null; ansPromoted = null; renderSpin(); return; }
+  if (ev.target.closest('#anskid') || ev.target.closest('[data-kidoff]')){ lsSet('lt-littleone', withLittleOne() ? '0' : '1'); ansSlotId = null; ansPromoted = null; renderSpin(); return; }
   if (ev.target.closest('#ansreset')){ lsSet('lt-notnow', '{}'); renderSpin(); return; }
   if (ev.target.closest('#ansspin')){ findOptions(); window.scrollTo({ top: 0 }); return; }
   if (ev.target.closest('#answent')){ var pw = pickedNow(new Date()); if (pw) openVisitSheet(pw.p.id, null); return; }
@@ -5784,7 +5842,7 @@ function removePlaceById(id){
   var patch = {}; patch['places/'+id] = null;
   var lp = state && state.lastPick; if (lp && lp.placeKey === id) patch['lastPick'] = null;
   Store.patch(patch);
-  showUndoSnack((p.name || 'Place') + ' removed');
+  showUndoSnack('Removed ' + (p.name || 'place'));
 }
 var lastSkipped = null;                                      // Not today shares the same Undo
 function showUndoSnack(msg, skippedId){
@@ -5846,15 +5904,15 @@ document.getElementById('detail-overlay').addEventListener('click', function(ev)
     /* clears the pool mirror only — the visit log itself survives, so the place keeps its
        "been 2x" history while sitting back under Want to try */
     Store.patch({ ['places/'+detailId+'/poolState']: 'want' });
-    closeOverlay('detail-overlay'); toast('Back in the pool');
+    closeOverlay('detail-overlay'); toast('Back on Want to try');
   }
   else if (t.id === 'd-block'){
     Store.patch({ ['places/'+detailId+'/blocked']: true });
-    closeOverlay('detail-overlay'); toast('Ruled out — won’t be suggested again');
+    closeOverlay('detail-overlay'); toast('Ruled out, won’t be suggested again');
   }
   else if (t.id === 'd-unblock'){
     Store.patch({ ['places/'+detailId+'/blocked']: null });
-    closeOverlay('detail-overlay'); toast('Back in the rotation');
+    closeOverlay('detail-overlay'); toast('We\u2019ll suggest it again');
   }
   else if (t.id === 'd-remove'){
     var rid = detailId;
@@ -6074,7 +6132,7 @@ window.addEventListener('hashchange', function(){
   if (onboard.active) return;                               // the onboarding sheet owns this
   pendingSwitchCode = code;
   document.getElementById('switch-sub').textContent =
-    'That link opens a different table. Your current one stays exactly as it is — you can come back to it any time with its own link.';
+    'That link opens a different table. Your current one stays exactly as it is. You can come back to it any time with its own link.';
   document.getElementById('switch-overlay').classList.add('show');
 });
 document.getElementById('switch-overlay').addEventListener('click', function(ev){
@@ -6127,14 +6185,14 @@ function runHomeAutocomplete(q){
 function chooseHome(pid){
   document.getElementById('home-suggests').innerHTML = '<div class="suggest"><span class="spinner"></span></div>';
   Places.details(pid, homeFlow.token).then(function(rec){
-    if (rec.lat == null){ toast('Couldn\'t place that one — try another'); document.getElementById('home-suggests').innerHTML = ''; return; }
+    if (rec.lat == null){ toast('Couldn\'t place that one, try another'); document.getElementById('home-suggests').innerHTML = ''; return; }
     /* store the label too: settings can then name the home point without another
        Places call, and coordinates alone are unreadable in a UI */
     var label = rec.suburb || rec.name || rec.address || '';
     Store.patch({ 'settings/home': { lat: +rec.lat.toFixed(5), lng: +rec.lng.toFixed(5), label: label || null } });
     closeOverlay('home-overlay'); toast('Home set');
     if (document.getElementById('settings-overlay').classList.contains('show')) renderSettings();
-  }).catch(function(){ toast('Couldn\'t place that one — try another'); document.getElementById('home-suggests').innerHTML = ''; });
+  }).catch(function(){ toast('Couldn\'t place that one, try another'); document.getElementById('home-suggests').innerHTML = ''; });
 }
 document.getElementById('home-search').addEventListener('input', onHomeType);
 document.getElementById('home-suggests').addEventListener('click', function(ev){
@@ -6268,7 +6326,7 @@ function renderOnboard(){
   if (step === 'code'){
     html = (tableMissing
         ? '<div class="setnote bad" style="text-align:left; margin:0 0 12px">No table found for that code. '
-          + 'Check the link you were sent &mdash; codes are easy to truncate when they are pasted.</div>'
+          + 'Check the link you were sent. Codes are easy to truncate when they are pasted.</div>'
         : '')
          + '<input class="keyinput" type="text" id="ob-code" placeholder="Paste link or code" autocomplete="off" autocapitalize="none" spellcheck="false">'
          + '<div class="sheetbtns"><button class="primary" id="ob-codesave">Let&rsquo;s go</button>'
@@ -6350,10 +6408,10 @@ document.getElementById('onboard-overlay').addEventListener('click', function(ev
   if (hs){
     document.getElementById('ob-homesuggests').innerHTML = '<div class="suggest"><span class="spinner"></span></div>';
     Places.details(hs.dataset.obhpid, obHomeFlow.token).then(function(rec){
-      if (rec.lat == null){ toast('Couldn\u2019t place that one — try another'); document.getElementById('ob-homesuggests').innerHTML = ''; return; }
+      if (rec.lat == null){ toast('Couldn\u2019t place that one, try another'); document.getElementById('ob-homesuggests').innerHTML = ''; return; }
       Store.patch({ 'settings/home': { lat:+rec.lat.toFixed(5), lng:+rec.lng.toFixed(5), label:(rec.suburb || rec.name || rec.address || null) } });
       onboardNext();
-    }).catch(function(){ toast('Couldn\u2019t place that one — try another'); document.getElementById('ob-homesuggests').innerHTML = ''; });
+    }).catch(function(){ toast('Couldn\u2019t place that one, try another'); document.getElementById('ob-homesuggests').innerHTML = ''; });
   }
 });
 document.getElementById('onboard-overlay').addEventListener('input', function(ev){
@@ -6424,7 +6482,7 @@ boot();
   function healFixedLayer(){
     if (window.innerHeight === lastH) return;
     lastH = window.innerHeight;
-    ['nav', '#fab'].forEach(function(sel){
+    ['nav'].forEach(function(sel){
       var el = document.querySelector(sel); if (!el) return;
       var prev = el.style.display;
       el.style.display = 'none';
