@@ -14,9 +14,20 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
 
 ## How it works
 
-- **Home tab** (renamed from Dine out, 2026-08-29) is exactly that, and it is a **browse surface, not a stack of buttons**: the
-  cuisine tile row, then three carousels. Both of the old full-width entry points have
-  moved off it.
+- **Home tab: one answer** (2026-12-26). Home names **one saved place that works for the next
+  meal**, with two backups under it. It has to be open for the whole sitting, reachable in time
+  (45 min drive at most), the right kind of place (a cake shop is not lunch) and, with **With a
+  little one** on, marked kid-friendly. It says when to leave. **Go** opens Directions and marks
+  the place as chosen, which shows on every phone at the table until the end of that day, with
+  **We went** and **Change**. **Not today** puts a place away for a week on that phone, with
+  Undo. Tap the meal to step to the next one, tap a backup to make it the answer, or **Spin for
+  it** to draw a board. The filter chips narrow the answer like they narrow the draw.
+  There is no randomness: the order is rating (discounted when reviews are few), drive, stars,
+  notes and time on the list, plus a daily shuffle, so both phones agree. They can differ if one
+  has skipped places or has the little-one switch set differently.
+  The answer's hours are **checked with Google once per place per day** (public holidays), at
+  most 12 lookups a session; if it is shut, the next one steps up. Places with unknown hours
+  are never the answer but still turn up in draws. The old carousels are gone.
 - **Your picks now lives at the top of the Places tab** — the tab that holds the list a
   draw actually runs over, so the action sits with its own data. The button carries **the
   table's own name for its picks** — "Our Picks" until someone renames it in Settings (this
@@ -46,18 +57,6 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   saved-list-only and say so. Each Google find carries a one-tap **+** save; saving moves
   the card up into your-list on the spot. While a page is open the tile also narrows the
   picks draw, so Our Picks agrees with what you're looking at.
-- **The three home carousels**, in this order under the two buttons:
-  **Places you might like** (your own saved want-to-try list, ordered by the same weighting
-  the draw uses — things you haven't been offered lately and have been waiting a while come
-  first), **Popular in your area** (the Google discovery rail, below), and **Your
-  favourites** (everything starred, places you've already been included, hidden entirely
-  when nothing is starred). Only the middle one talks to Google.
-- **Tile with nothing behind it:** the carousels say so rather than vanishing, and where
-  the tile maps to a real Google place type, the first rail ends with a **Find X near you**
-  card — the one and only tap that spends an API call on a tile, and it says so. Wings and
-  Bubble tea have no Places type, so they filter what you have and offer no search card.
-  A tile that empties your list does **not** bounce you to the "nothing fits those filters"
-  screen; you stay home and the rails explain themselves.
 - Filter chips (Distance / Cuisine / Price / Rating / More) still exist, now **behind the
   ☰ Filters pill at the end of the tile row** — collapsed by default at every list size,
   since the tile row owns the top of the screen. The pill carries a **count badge** when
@@ -69,7 +68,7 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   saved-list picks only** — Somewhere new takes its constraints from the guided flow
   instead (see below), so a chip you set for the saved list never silently narrows a Google
   search.
-- The **Popular in your area** rail (4.5★+, 300+ reviews) is a *discovery* suggestion —
+- The **Popular in your area** rail, now shown only in build mode and when nothing matches (4.5★+, 300+ reviews) is a *discovery* suggestion —
   crowd-pleasers near your home point that you haven't saved yet, not places
   already on your list. It **rotates daily**: the day's pool of ~21 is fetched
   once and cached (in localStorage, by date + home point + table), then ordered by a
@@ -186,7 +185,7 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   later from Settings still has **Skip**. Adding a place by name never needs a home
   point or a Places key.
 - **The tab bar behaves like a phone app's.** Re-tapping **Home** while already home
-  abandons an in-progress discovery funnel or drawn set and returns to the idle carousels
+  abandons an in-progress discovery funnel or drawn set and returns to the answer
   (switching back from another tab does NOT — a half-fetched funnel is billable state).
   Scrolling down hides the tab bar and the + button; any upward scroll, or being near the
   top, brings them back.
@@ -341,7 +340,7 @@ GitHub Pages. First build can take a minute.
   mirror, 4s offline-fallback boot, `#k=` table-code pairing, who-is-this-phone
   overlay.
 - Google Places (New) calls, in full: the add flow (autocomplete + details + photo), an
-  open-check when you open a *saved* place's result card, "Refresh details", the daily
+  open-check when you open a *saved* place's result card and one for the Home answer, "Refresh details", the daily
   **Most popular nearby** pool (once per day per phone, then free from cache), a photo per
   card actually shown, a **Somewhere new** search per batch, and a dish-notes lookup the
   first time a place's result card is opened (cached for 30 days, deduped in flight).
