@@ -364,7 +364,11 @@ h2 small{font-weight:700; color:var(--muted); font-size:12px}
 .brtick{width:24px; min-width:24px; height:24px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:14px}
 .brow.sel .brtick{background:var(--acc); border-color:var(--acc); animation:pop .15s cubic-bezier(.2,.7,.3,1.3) both}
 .pickspace{height:calc(84px + env(safe-area-inset-bottom)); pointer-events:none}
-.pickbar{position:sticky; bottom:calc(96px + env(safe-area-inset-bottom)); margin-top:20px; background:rgba(22,22,22,.92); backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:99px; padding:7px; box-shadow:var(--shadow-lift)}
+.pickbar{position:sticky; bottom:calc(96px + env(safe-area-inset-bottom)); z-index:3; margin-top:20px; background:rgba(22,22,22,.92); backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:99px; padding:7px; box-shadow:var(--shadow-lift)}
+/* The wrappers exist only so a tick can repaint the bar in place. As boxes they are exactly as
+   tall as the bar, which leaves sticky no room to travel; out of layout, it sticks within the
+   whole list. */
+#listpickbar, #optpickbar{display:contents}
 .pickrow{display:flex; align-items:center; gap:6px}
 .findbtn.slim,.surprisebtn.slim{flex:1; width:auto; margin:0; padding:13px 16px; font-size:15px; border-radius:99px}
 .pickx{width:44px; min-width:44px; height:44px; border-radius:50%; color:var(--ink); opacity:.65; font-size:15px; font-weight:900; display:flex; align-items:center; justify-content:center}
@@ -447,6 +451,8 @@ h2 small{font-weight:700; color:var(--muted); font-size:12px}
 }
 .fab:active{transform:translateY(2px)}
 body[data-tab="spin"].funnelbroad .fab{display:none}   /* keep the FAB off the sticky pick bar */
+body[data-tab="list"]:has(#listpickbar .pickbar) .fab,
+body[data-tab="spin"]:has(#optpickbar .pickbar) .fab{display:none}
 body[data-tab="map"] .fab{display:none}
 
 /* tabbar */
@@ -2146,16 +2152,23 @@ var photoDetailsUsed = 0;
 
 function placeNeedsPhoto(p){ return !!p && (!safeUrl(p.photoUri) || !!photoDead[p.id]); }
 
+/* chk() throws "<status> <body>". Google answers 400 for a lapsed photo name, but also for a
+   bad API key, which a new name can't fix. */
+function photoNameRejected(err){
+  var msg = String((err && err.message) || '');
+  return /^40[04]\b/.test(msg) && !/api.?key/i.test(msg);
+}
 /* Write whatever we learned, even if only half of it worked: a photoName on the record is
    worth keeping on its own, because the next attempt is then the cheap call. `onStale` runs
-   when the media call fails and there is nothing to write -- i.e. the name itself lapsed. */
+   only when Google rejected the name itself: offline, over quota or a refused key would fail
+   the fresh lookup too, and that lookup is billable. */
 function resolvePhoto(id, photoName, patch, onStale){
   Places.photo(photoName).then(function(uri){
     if (uri){ patch['places/'+id+'/photoUri'] = uri; delete photoDead[id]; }
     if (Object.keys(patch).length) Store.patch(patch);
-  }).catch(function(){
+  }).catch(function(err){
     if (Object.keys(patch).length) Store.patch(patch);
-    else if (onStale) onStale();
+    else if (onStale && photoNameRejected(err)) onStale();
   });
 }
 /* Ask Google for the place's CURRENT photo name, then resolve and persist both. */
@@ -2350,9 +2363,15 @@ function findOptions(){
 /* The one-shot "Show 3 others" reshuffle went with Lock it in (wave 18): with 12 on the
    board, start over is the reroll. It was also the only writer of `skips`, so drawWeight's
    skip term now only reflects history; the draw log's recency term still rotates the board. */
-/* the ticked options still on the board, in board order */
+/* can this place still be picked? Deleted, visited or ruled out since it was drawn = no */
+function pickable(p){ return !!p && !isBeen(p) && !p.blocked; }
+function liveOptions(){ return draw.options.filter(function(id){ return pickable(place(id)); }); }
+/* the ticked options still on the board, in board order. Stale ticks are dropped from draw.sel
+   as well, or they would go on using up the LIST_PICK_MAX cap unseen. */
 function pickedOptions(){
-  return draw.options.filter(function(id){ return draw.sel[id] && place(id); });
+  var ids = liveOptions().filter(function(id){ return draw.sel[id]; });
+  Object.keys(draw.sel).forEach(function(id){ if (ids.indexOf(id) === -1) delete draw.sel[id]; });
+  return ids;
 }
 
 /* ==================== cross-session seen ledger ====================
@@ -3868,7 +3887,7 @@ function renderTilePage(host){
   loadTilePool(tile);
 }
 function renderOptions(host){
-  var live = draw.options.map(function(id){ return place(id) ? id : null; }).filter(Boolean);
+  var live = liveOptions();
   if (!live.length){ draw.active = false; host.innerHTML = idleHomeHtml(); loadPopularRail(); return; }
   /* pick, then spin (wave 18): tick up to LIST_PICK_MAX of the batch, then spin those. A
      lone option has nothing to spin against, so it stays a plain tap-to-open card. */
@@ -3968,9 +3987,9 @@ function listPickToggle(sel, id, max){
   sel[id] = true;
   return 'added';
 }
-/* drop picks that were deleted or marked visited since they were ticked */
+/* drop picks that were deleted, visited or ruled out since they were ticked */
 function listPickPrune(sel){
-  Object.keys(sel).forEach(function(id){ var p = place(id); if (!p || isBeen(p)) delete sel[id]; });
+  Object.keys(sel).forEach(function(id){ if (!pickable(place(id))) delete sel[id]; });
   return Object.keys(sel);
 }
 function listSpinEntries(ids){
@@ -4176,13 +4195,11 @@ function spinFinalWheel(){
   openWheel(entries, onPlacePicked);
 }
 function onPlacePicked(ctx){
-  if (ctx.src === 'saved'){
-    var p = place(ctx.id);
-    if (!p || isBeen(p)){ toast('Plans changed mid-spin'); renderSpin(); return; }   // post-spin revalidate
-  } else {
+  if (ctx.src !== 'saved'){
     var dupe = placesArr().filter(function(sp){ return sp.placeId && sp.placeId === ctx.rec.placeId; })[0];
     if (dupe){ ctx = { src:'saved', id: dupe.id }; }   // the other phone saved it mid-spin
   }
+  if (ctx.src === 'saved' && !pickable(place(ctx.id))){ toast('Plans changed mid-spin'); renderSpin(); return; }   // post-spin revalidate
   /* With Lock it in gone (wave 18) the wheel landing IS the decision: a saved winner is
      remembered now so it sits out the next draws. A discovery winner is remembered if it
      gets saved from the result sheet; `won` tells that save it came off the wheel. */
@@ -5378,7 +5395,7 @@ document.getElementById('view-spin').addEventListener('click', function(ev){
   if (fstep){ openFlow(flowStepIndex(fstep.dataset.flowstep)); return; }
   if (ev.target.closest('#opickspin')){ spinSavedWheel(); return; }
   if (ev.target.closest('#opickclear')){ draw.sel = {}; renderSpin(); return; }
-  if (ev.target.closest('#findagain')){ draw.active = false; renderSpin(); return; }
+  if (ev.target.closest('#findagain')){ findOptions(); window.scrollTo({ top: 0 }); return; }   // the reroll; re-tapping Home is the way out
   /* discovery: broad stage */
   var bpick = ev.target.closest('[data-bpick]'); if (bpick){ toggleBroadPick(bpick.dataset.bpick); return; }
   if (ev.target.closest('#npickspin')){ goFinal(selectedRecs()); spinFinalWheel(); return; }
@@ -5403,7 +5420,8 @@ document.getElementById('view-spin').addEventListener('click', function(ev){
   var rc = ev.target.closest('[data-rail]'); if (rc){ openResult({ src:'saved', id: rc.dataset.rail }); return; }
   var oc = ev.target.closest('.optcard');
   if (oc && oc.dataset.opt){
-    if (draw.options.filter(function(id){ return place(id); }).length === 1){ openResult({ src:'saved', id: oc.dataset.opt }); return; }
+    if (liveOptions().length === 1){ openResult({ src:'saved', id: oc.dataset.opt }); return; }
+    pickedOptions();                                   // clears stale ticks before the cap is checked
     if (listPickToggle(draw.sel, oc.dataset.opt, LIST_PICK_MAX) === 'full'){ toast(LIST_PICK_MAX + ' is all the wheel can fit. Untick one first'); return; }
     paintOptPick(oc.dataset.opt); return;
   }
