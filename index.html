@@ -170,8 +170,8 @@ h2 small{font-weight:700; color:var(--muted); font-size:12px}
 .chip.clearchip{background:transparent; border:1.5px dashed var(--ink); opacity:.75}
 
 /* cuisine tiles — the home screen's browse row, in place of the old filter chip bar.
-   A pill is a category, not a filter sheet: one tap narrows every carousel below to that
-   food, a second tap clears it. The old chips still exist behind the trailing Filters
+   A pill is a category, not a filter sheet: one tap opens that food's own page, a
+   second tap clears it. The old chips still exist behind the trailing Filters
    pill, because distance/price/rating/open-now are what the draw actually reads. */
 .tilebar{display:flex; gap:8px; margin:12px -18px 6px; padding:0 18px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
 .tilebar::-webkit-scrollbar{display:none}
@@ -191,15 +191,28 @@ h2 small{font-weight:700; color:var(--muted); font-size:12px}
 .tileback{display:inline-flex; align-items:center; gap:4px; font-weight:800; font-size:14px;
   color:var(--muted); padding:10px 2px 0}
 .tileback:active{color:var(--ink)}
-/* the empty/CTA card that closes a carousel with nothing (or little) in it */
-.railcta{
-  width:264px; height:176px; border-radius:16px; background:var(--raised);
-  border:1.5px dashed var(--line);
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
-  font-weight:800; font-size:14px; text-align:center; padding:0 18px; line-height:1.4;
-}
-.railcta .arr{width:34px; height:34px; border-radius:50%; background:var(--raised-hi); display:flex; align-items:center; justify-content:center; font-size:16px}
-.railcta .sub{color:var(--muted); font-weight:700; font-size:12px}
+/* Home: one answer */
+.ansbar{display:flex; gap:8px; margin:14px 0 12px}
+.anshead{font-size:21px; margin:16px 0 12px}
+.anscard{cursor:pointer}
+.anscard .photo{width:100%; aspect-ratio:3/2; border-radius:16px; overflow:hidden; background:var(--raised); position:relative}
+.anscard .photo img{width:100%; height:100%; object-fit:cover; display:block}
+.anscard .ph-emoji,.ansthumb .ph-emoji{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:64px; background:linear-gradient(135deg,#1A1A1A,#12321E)}
+.ansname{font-size:25px; font-weight:900; letter-spacing:-.4px; line-height:1.15; margin-top:12px}
+.ansmeta{font-size:14px; font-weight:700; color:var(--muted); margin-top:5px}
+.ansline{font-size:15px; font-weight:700; margin-top:8px; line-height:1.35}
+.ansline + .ansline{margin-top:3px; color:var(--muted)}
+.ansnote{font-size:14px; font-weight:600; font-style:italic; color:var(--muted); margin-top:8px; line-height:1.4}
+.ansrow{display:flex; gap:9px; margin-top:14px}
+a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
+.ansalt{display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:6px 0; color:var(--ink)}
+.ansthumb{flex:0 0 72px; height:54px; border-radius:12px; overflow:hidden; background:var(--raised); position:relative}
+.ansthumb img{width:100%; height:100%; object-fit:cover; display:block}
+.ansthumb .ph-emoji{font-size:24px}
+.ansaltbody{flex:1; min-width:0}
+.ansaltname,.ansaltmeta{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ansaltname{font-weight:800; font-size:16px}
+.ansaltmeta{font-size:13px; font-weight:700; color:var(--muted); margin-top:2px}
 .railnone{font-size:13.5px; font-weight:700; color:var(--muted); margin:-2px 0 4px; line-height:1.5}
 
 /* filter bottom sheet */
@@ -800,7 +813,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
        until 2026-08-29, when Mark asked for a home button: this tab IS the home screen, so
        it became one rather than gaining a duplicate fourth tab -- renamed, re-iconed, and
        re-tapping it while already home resets any in-progress funnel or draw back to the
-       idle carousels (see the nav handler). The bowl's three dead predecessor drafts
+       one answer (see the nav handler). The bowl's three dead predecessor drafts
        (Mercedes star / stopwatch / pie chart) are recorded in git history at 758ee7e. -->
   <button class="t-spin" data-tab="spin">
     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -1152,10 +1165,10 @@ function cuisineType(label){
 
    1. MATCH (always works) — the keywords are tested against a place's stored `cuisine`
       (Google's primaryTypeDisplayName, minus a trailing "Restaurant") and its name, so one
-      tap narrows every home carousel AND the draw to that food. Local, free, no API call.
+      tap opens that food's page AND narrows the draw to it. Local, free, no API call.
    2. SEARCH (only where a type exists) — the third column is a Google Places primary type
       for `includedPrimaryTypes`, which is how discovery filters server-side. A tile with a
-      type gets a "Find X near you" card at the end of the first carousel; one without gets
+      type gets a Nearby section on its page; one without gets
       no CTA rather than a search that quietly returns the wrong food.
 
    Wings and Bubble tea are the two with no type: Places (New) has no wings category, and
@@ -2701,89 +2714,234 @@ function tilePoolRec(label, placeId){
   return null;
 }
 
-/* ==================== home carousels ====================
-   Three rails, in this order, all of them narrowed by the active cuisine tile:
-
-     1. Places you might like  -- your own saved want-to-try pool, best-first
-     2. Popular in your area   -- Google discovery (popularRail, below)
-     3. Your favourites        -- the starred shelf, been-there included
-
-   Only (2) costs anything. (1) and (3) are re-reads of state already in memory, so they
-   re-render on every renderSpin() for free; the Google rail keeps its own day-cache and
-   click budget exactly as before. */
-var RAIL_SAVED_MAX = 12;
-
-/* A rail of SAVED places. `data-rail` is the existing delegate hook -- it opens the result
-   sheet, same as tapping an option card, which is the right destination from a home screen
-   whose whole job is "where are we eating". */
-function savedRailCards(list){
-  fillPhotos(list);                       // repair anything on screen without a working photo
-  return list.map(function(p){
-    var bits = [];
-    if (p.rating) bits.push('\u2605 ' + p.rating + (p.ratingCount ? ' (' + p.ratingCount + ')' : ''));
-    bits.push(priceLabel(p.priceLevel));
-    if (p.suburb) bits.push(esc(p.suburb));
-    return '<div class="railcard" data-rail="' + esc(p.id) + '" role="button" tabindex="0"'
-      + ' aria-label="' + esc(p.name) + '">'
-      + photoHtml(p, 'railphoto')
-      + '<div class="railname">' + esc(p.name) + '</div>'
-      + '<div class="railmeta">' + bits.join(' \u00b7 ') + '</div></div>';
-  }).join('');
-}
-/* The card that closes a tile-filtered rail with nothing in it. Offered only where the tile
-   carries a Google primary type -- see CUISINE_TILES. Without one, a search would return
-   whatever `restaurant` returns and call it Wings. */
-function tileSearchCard(){
-  var def = tile && tileDef(tile);
-  if (!def || !def[2] || !placesKeyReady() || !home()) return '';
-  return '<div class="railcard" data-tilesearch="1" role="button" tabindex="0"'
-    + ' aria-label="Find ' + esc(tile) + ' near you">'
-    + '<div class="railcta"><span class="arr" aria-hidden="true">\u2192</span>'
-    + 'Find ' + esc(tile) + ' near you<span class="sub">searches Google</span></div></div>';
-}
-/* "No bubble tea in today's nearby picks." -- "Nothing bubble tea" doesn't parse, and the
+/* "No bubble tea on your list yet." -- "Nothing bubble tea" doesn't parse, and the
    tile labels are a mix of plurals ("Burgers") and mass nouns ("Coffee", "Bubble tea"), so
    "No <label>" is the one opener that reads correctly for all nine. */
 function tileNote(what){
   return '<div class="railnone">No ' + esc(String(tile).toLowerCase()) + ' ' + what + '.</div>';
 }
 
-/* Carousel 1. Ordered by drawWeight, which is the same preference the draw already uses:
-   places that haven't been offered lately and have been waiting a while rise to the front.
-   It is deterministic (no RNG), so the rail doesn't reshuffle under your finger on every
-   re-render -- unlike the draw, which samples from those weights. */
-function mightLikeRail(){
-  var pool = computePool({});
-  if (!pool.length && !tile) return '';                 // build mode / relaxation own that case
-  pool = pool.slice().sort(function(a, b){
-    var d = drawWeight(b) - drawWeight(a);
-    return d !== 0 ? d : strCmp(a.name, b.name);
-  }).slice(0, RAIL_SAVED_MAX);
-  var sub = tile ? esc(tile) + ' on your list' : 'from your list';
-  var html = '<h2>Places you might like <small>' + sub + '</small></h2>';
-  if (!pool.length){
-    var cta = tileSearchCard();
-    html += tileNote('on your list yet');
-    if (!cta) return html;
-    return html + '<div class="rail">' + cta + '</div>';
+
+/* ==================== Home: one answer ====================
+   Home names ONE saved place that works for the next meal, plus two backups (Mark,
+   2026-12-26). The three carousels that lived here were a browse surface over a list of 312
+   places with no visits logged: choosing was never what was missing.
+
+   Everything down to pickedNow() is pure and takes `now`, so the tests can hold the clock.
+   There is no RNG: the order comes from the place, the slot and the date, so both phones land
+   on the same answer without writing anything. */
+var ANSWER_MAX_DRIVE = 45;               // minutes; past this it is a day trip, not lunch
+var SKIP_TTL = 7*86400000;               // Not today keeps a place away for a week, on this phone
+var ANSWER_CHECK_MAX = 12;               // live hours lookups per session, for the answer only
+var ansSlotId = null, ansPromoted = null;   // session: the meal and the backup tapped, if any
+var liveHours = {}, liveHoursDay = null; // place id -> today's periods from Google, or 'shut'
+var answerAsked = {}, answerChecks = 0;
+
+function localDayOf(d){ return Math.floor((d.getTime() - d.getTimezoneOffset()*60000) / 86400000); }
+function endOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59).getTime(); }
+/* Minutes from midnight. You set off no earlier than leaveFrom, sit down between `from` and
+   `by`, and stay `stay`. With a little one: the same meals, but no dinners out. */
+function daySlots(kid){
+  var day = [{ key:'breakfast', leaveFrom:8*60+30,  from:9*60,  by:10*60+30, stay:45 },
+             { key:'lunch',     leaveFrom:11*60+30, from:12*60, by:13*60+30, stay:60 }];
+  return kid ? day : day.concat([{ key:'dinner', leaveFrom:17*60+15, from:18*60, by:19*60+30, stay:75 }]);
+}
+function slotId(s){ return s.dayNo + ':' + s.key; }
+/* the meals still reachable from `now`, today and the next two days, soonest first */
+function upcomingSlots(now, kid){
+  var out = [], mins = now.getHours()*60 + now.getMinutes(), base = localDayOf(now);
+  var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  for (var d=0; d<3; d++){
+    daySlots(kid).forEach(function(s){
+      if (d === 0 && mins + 5 > s.by) return;
+      var wd = (now.getDay() + d) % 7;
+      out.push(Object.assign({ d:d, day:wd, dayNo:base + d,
+        label: s.key.charAt(0).toUpperCase() + s.key.slice(1) + ' '
+          + (d === 0 ? (s.key === 'dinner' ? 'tonight' : 'today') : d === 1 ? 'tomorrow' : DAYS[wd]) }, s));
+    });
   }
-  return html + '<div class="rail">' + savedRailCards(pool) + tileSearchCard() + '</div>';
+  return out;
+}
+/* Half the list is bakeries and cafes, and a cake shop is not an answer to "lunch?". */
+function mealFits(p, key){
+  var c = String(p.cuisine || '').toLowerCase();
+  if (key === 'breakfast') return /cafe|bakery|coffee|bagel|pastry|sandwich|deli|diner|brunch|breakfast/.test(c);
+  if (/bakery|pastry|cake|ice cream|gelato|dessert|coffee|bubble tea|grocery|market/.test(c)) return false;
+  return key !== 'dinner' || !/cafe|sandwich|deli|bagel/.test(c);
+}
+/* today's hours from Google when we have them (they know about public holidays), else saved */
+function hoursNow(p){
+  var live = liveHours[p.id];
+  if (live === 'shut') return null;
+  var per = live || (p.hours && p.hours.periods);
+  return per && per.length ? { hours:{ periods:per } } : null;
+}
+/* { leave, arrive } in minutes, or null if you can't get there in time */
+function timing(p, slot, now){
+  var drive = driveMins(p) || 0;
+  if (drive > ANSWER_MAX_DRIVE) return null;
+  var mins = now.getHours()*60 + now.getMinutes();
+  var first = slot.d === 0 ? Math.max(mins, slot.leaveFrom) : slot.leaveFrom;
+  var arrive = Math.max(slot.from, first + drive);
+  return arrive <= slot.by ? { leave:arrive - drive, arrive:arrive } : null;
+}
+/* Rating pulled toward 4.3 until there are enough reviews to believe it, a nudge for a star, a
+   note or a long wait, a cost for the drive, and a daily shuffle so it isn't the same handful
+   every week. */
+function answerScore(p, slot){
+  var n = p.ratingCount || 0, q = ((p.rating || 0)*n + 4.3*60) / (n + 60);
+  return q*2 - (driveMins(p) || 0)/40
+    + (p.star ? 0.3 : 0) + (p.notes ? 0.15 : 0) + Math.min(monthsOnList(p) || 0, 6)*0.03
+    + (railHash(p.id + ':' + slotId(slot)) / 4294967296)*0.6;
+}
+function answerList(slot, now, kid){
+  return drawPool().filter(function(p){
+    if (kid && !p.kidFriendly) return false;
+    if (!mealFits(p, slot.key)) return false;
+    var h = hoursNow(p), t = h && timing(p, slot, now);     // unknown hours are never THE answer
+    return !!t && [t.arrive, t.arrive + Math.round(slot.stay/2), t.arrive + slot.stay - 1]
+      .every(function(m){ return isOpenAt(h, slot.day, m); });
+  }).map(function(p){ return { p:p, s:answerScore(p, slot) }; })
+    .sort(function(a, b){ return b.s - a.s || strCmp(a.p.name, b.p.name); })
+    .map(function(x){ return x.p; });
+}
+function readSkips(now){
+  var o; try { o = JSON.parse(lsGet('lt-notnow') || '{}') || {}; } catch(e){ o = {}; }
+  Object.keys(o).forEach(function(id){ if (!(now.getTime() - o[id] < SKIP_TTL)) delete o[id]; });
+  return o;
+}
+/* two backups that aren't more of the same, topped up from the order if variety runs out */
+function withBackups(main, list){
+  var rest = list.filter(function(p){ return p.id !== main.id; }), out = [];
+  rest.forEach(function(p){
+    if (out.length < 2 && [main].concat(out).every(function(q){ return q.cuisine !== p.cuisine && q.suburb !== p.suburb; })) out.push(p);
+  });
+  rest.forEach(function(p){
+    if (out.length < 2 && out.indexOf(p) === -1 && [main].concat(out).every(function(q){ return q.cuisine !== p.cuisine; })) out.push(p);
+  });
+  rest.forEach(function(p){ if (out.length < 2 && out.indexOf(p) === -1) out.push(p); });
+  return out;
+}
+function currentAnswer(now){
+  var kid = withLittleOne(), slots = upcomingSlots(now, kid), skips = readSkips(now);
+  function at(slot){
+    var fits = answerList(slot, now, kid), list = fits.filter(function(p){ return !skips[p.id]; });
+    var main = list.filter(function(p){ return p.id === ansPromoted; })[0] || list[0] || null;
+    return { kid:kid, slots:slots, slot:slot, main:main, backups: main ? withBackups(main, list) : [], skipped:fits.length - list.length };
+  }
+  var chosen = slots.filter(function(s){ return slotId(s) === ansSlotId; })[0];
+  if (chosen) return at(chosen);
+  /* default: the next meal with something to offer. Breakfast only counts on the day itself --
+     asked the night before, lunch is the outing worth planning. */
+  var first = null;
+  for (var i=0; i<slots.length; i++){
+    if (slots[i].d > 0 && slots[i].key === 'breakfast') continue;
+    var a = at(slots[i]); first = first || a;
+    if (a.main || a.skipped) return a;
+  }
+  return first;
+}
+/* The place already chosen, on either phone. Go sets `until`; a wheel winner has none and
+   counts for the rest of its day. */
+function pickedNow(now){
+  var lp = state && state.lastPick, p = lp && lp.placeKey ? place(lp.placeKey) : null;
+  if (!pickable(p)) return null;
+  var until = lp.until || endOfDay(new Date(lp.at || 0));
+  return now.getTime() <= until ? { p:Object.assign({ id:lp.placeKey }, p), slot:lp.slot || null, until:until } : null;
 }
 
-/* Carousel 3. Starred places, been-there included on purpose: a favourite you have already
-   eaten at is the most likely thing you want to book again, and the want-to-try shelf above
-   already covers the other case. Hidden entirely when there is nothing starred -- an empty
-   shelf teaching you about a feature is clutter on the screen you look at most. */
-function favouritesRail(){
-  var favs = placesArr().filter(function(p){
-    if (!p.star || p.blocked || isExcludedPlace(p)) return false;
-    return !tile || tileMatch(tile, p);
-  });
-  if (!favs.length) return '';
-  favs.sort(function(a, b){ return (b.rating || 0) - (a.rating || 0) || strCmp(a.name, b.name); });
-  return '<h2>Your favourites <small>' + (tile ? esc(tile) + ' \u00b7 ' : '')
-    + favs.length + ' starred</small></h2>'
-    + '<div class="rail">' + savedRailCards(favs.slice(0, RAIL_SAVED_MAX)) + '</div>';
+function withLittleOne(){ return lsGet('lt-littleone') !== '0'; }
+function minsText(m){ return clockText(Math.floor(m/60) % 24, m % 60); }
+/* closing time of the session you'd be sitting in */
+function openUntil(h, day, m){
+  var per = h.hours.periods.filter(function(x){ return isOpenAt({ hours:{ periods:[x] } }, day, m); })[0];
+  return per && per.close ? clockText(per.close.hour || 0, per.close.minute) : '';
+}
+function answerMeta(p){
+  var bits = [];
+  if (p.cuisine) bits.push(esc(p.cuisine));
+  if (p.priceLevel != null) bits.push('<span class="pricebadge">' + priceLabel(p.priceLevel) + '</span>');
+  if (p.suburb) bits.push(esc(p.suburb));
+  if (p.rating) bits.push('\u2605 ' + p.rating + ' ' + ratingCountLabel(p.ratingCount));
+  return bits.join('<span class="sep">\u00b7</span>');
+}
+function answerCard(p, lines){
+  return '<div class="anscard" data-rail="' + esc(p.id) + '" role="button" tabindex="0" aria-label="' + esc(p.name) + ', details">'
+    + photoHtml(p, 'photo') + '<div class="ansname">' + esc(p.name) + '</div><div class="ansmeta">' + answerMeta(p) + '</div>'
+    + lines.map(function(l){ return '<div class="ansline">' + l + '</div>'; }).join('')
+    + (p.notes ? '<div class="ansnote">&ldquo;' + esc(p.notes) + '&rdquo;</div>' : '') + '</div>';
+}
+function pickedHtml(pk, now){
+  var p = pk.p, today = endOfDay(now) === endOfDay(new Date(pk.until)), dm = driveMins(p);
+  fillPhotos([p]);
+  return '<h2 class="anshead">You&rsquo;re going here' + (pk.slot ? ' <small>' + esc(pk.slot) + ' ' + (today ? 'today' : localDayOf(new Date(pk.until)) - localDayOf(now) === 1 ? 'tomorrow' : 'coming up') + '</small>' : '') + '</h2>'
+    + answerCard(p, dm != null ? [dm + ' min drive'] : [])
+    + '<a class="findbtn ansgo" target="_blank" rel="noopener" href="' + esc(directionsUrl(p)) + '">Directions</a>'
+    + '<div class="ansrow"><button class="surprisebtn slim" id="answent">We went</button>'
+    + '<button class="surprisebtn slim" id="anschange">Change</button></div>';
+}
+function answerHtml(now){
+  var pk = pickedNow(now);
+  if (pk) return pickedHtml(pk, now);
+  var a = currentAnswer(now), p = a.main;
+  var html = '<div class="ansbar"><button class="chip" id="ansslot" aria-label="' + a.slot.label + ', tap for the next meal">' + a.slot.label + ' &#8635;</button>'
+    + '<button class="chip' + (a.kid ? ' on' : '') + '" id="anskid" aria-pressed="' + (a.kid ? 'true' : 'false') + '">With a little one</button></div>';
+  if (!p){
+    return html + '<div class="relax"><p>' + (a.skipped
+        ? 'That&rsquo;s everything that fits. You&rsquo;ve said not today to ' + a.skipped + '.</p><button class="relaxchip" id="ansreset">Show them again</button>'
+        : 'Nothing on your list fits ' + a.slot.label.toLowerCase() + '.</p><button class="relaxchip" id="ansnext">Try the next meal</button>')
+      + '</div>';
+  }
+  fillPhotos([p].concat(a.backups));
+  var t = timing(p, a.slot, now), h = hoursNow(p), dm = driveMins(p), till = openUntil(h, a.slot.day, t.arrive);
+  var leaveNow = a.slot.d === 0 && t.leave <= now.getHours()*60 + now.getMinutes();
+  var lines = [];
+  /* to five minutes: the drive is a straight-line estimate and can't carry more than that */
+  if (dm != null) lines.push('<b>' + (leaveNow ? 'Leave now' : 'Leave about ' + minsText(Math.floor(t.leave/5)*5)) + '</b>, there around ' + minsText(Math.ceil(t.arrive/5)*5) + ' (' + dm + ' min drive)');
+  var asking = answerAsked[p.id] === 'asking';
+  lines.push(asking ? 'Checking their hours&hellip;'
+    : (till ? 'Open till ' + till : 'Open') + (liveHours[p.id] ? ', checked today' : ' by their usual hours'));
+  html += answerCard(p, lines) + '<div class="ansrow">'
+    + (a.slot.d === 0
+        ? '<a class="findbtn slim ansgo" id="ansgo" target="_blank" rel="noopener" href="' + esc(directionsUrl(p)) + '">Go</a>'
+        : '<button class="findbtn slim" id="ansgo">We&rsquo;ll go here</button>')
+    + '<button class="surprisebtn slim" id="ansskip">' + (a.slot.d === 0 ? 'Not today' : 'Not this time') + '</button></div>';
+  if (a.backups.length){
+    html += '<h2>Or</h2>' + a.backups.map(function(b){
+      var bm = driveMins(b);
+      return '<button class="ansalt" data-ansalt="' + esc(b.id) + '">' + photoHtml(b, 'ansthumb')
+        + '<span class="ansaltbody"><span class="ansaltname">' + esc(b.name) + '</span><span class="ansaltmeta">'
+        + [esc(b.cuisine || ''), esc(b.suburb || ''), bm != null ? bm + ' min' : ''].filter(Boolean).join('<span class="sep">\u00b7</span>')
+        + '</span></span></button>';
+    }).join('');
+  }
+  return html + '<button class="findagain" id="ansspin">Can&rsquo;t agree? Spin for it</button>';
+}
+/* Ask Google whether the answer is really open. Only ever the one place on screen, once per
+   place per day, and a shut one makes way for the next -- so the cap is what bounds a public
+   holiday when half the list is closed. */
+function readLiveHours(){
+  if (liveHoursDay === localDay()) return;
+  liveHoursDay = localDay(); liveHours = {}; answerAsked = {};
+  try { var c = JSON.parse(lsGet('lt-livehours') || 'null'); if (c && c.day === liveHoursDay && c.h) liveHours = c.h; } catch(e){}
+}
+function loadAnswer(){
+  if (!placesKeyReady() || pickedNow(new Date())) return;
+  var p = currentAnswer(new Date()).main;
+  if (!p || !p.placeId || liveHours[p.id] || answerAsked[p.id] || answerChecks >= ANSWER_CHECK_MAX) return;
+  answerAsked[p.id] = 'asking'; answerChecks++;
+  function done(){ answerAsked[p.id] = 'asked'; if (idleRailVisible() && !tile) renderSpin(); }
+  Places.openCheck(p.placeId).then(function(r){
+    var per = r.currentOpeningHours && r.currentOpeningHours.periods;
+    if (/^CLOSED_/.test(r.businessStatus || '') || (r.currentOpeningHours && !(per && per.length))) liveHours[p.id] = 'shut';
+    else if (per) liveHours[p.id] = per;
+    lsSet('lt-livehours', JSON.stringify({ day:liveHoursDay, h:liveHours }));
+    done();
+  }).catch(done);
+}
+function skipPlace(id){
+  var o = readSkips(new Date()); o[id] = Date.now(); lsSet('lt-notnow', JSON.stringify(o));
+  ansPromoted = null;
 }
 
 function popularRail(){
@@ -2791,8 +2949,8 @@ function popularRail(){
   var pops = railOrder(railEligible());                // date-seeded daily order; saved places drop off
   /* The tile narrows what Google already gave us; it does NOT re-run the search. A batch is
      billable and the day's pool is capped, so paying for a fresh Thai-only fetch on a tile
-     tap would be a real cost per tap. The "Find X near you" card on the carousel above is
-     the deliberate, one-tap-to-spend route into that search. */
+     tap would be a real cost per tap. The tile's own page
+     is the route into that search. */
   var all = pops;
   if (tile) pops = pops.filter(function(r){ return tileMatch(tile, r); });
   if (!pops.length){
@@ -3797,22 +3955,17 @@ function renderSpin(){
     renderRelaxation(host);
   } else {
     host.innerHTML = idleHomeHtml();
-    loadPopularRail();
+    loadAnswer();
   }
 }
-/* The idle home surface: three carousels, nothing else.
-
-   Both of its old buttons have moved out. The picks button lives at the top of the Places
-   tab now -- that tab IS the saved list, which is exactly what a draw runs over, so the
-   action sits with its own data instead of competing with the browse rails. "Somewhere new"
-   moved into the + button, alongside "add by name": both are ways of putting a new place in
-   front of you, and one control for the pair beats two full-width buttons above the fold.
+/* The idle home surface: one answer (see "Home: one answer").
 
    Kept as its own function because renderOptions() falls back to it. Calling renderSpin()
    there instead would recurse forever behind an open result sheet, whose underlay branch
    ends in renderOptions(). */
 function idleHomeHtml(){
-  return mightLikeRail() + popularRail() + favouritesRail();
+  readLiveHours();
+  return answerHtml(new Date());
 }
 /* The cuisine page. Full-width cards in the Places-tab pattern -- saved places open the
    result sheet through the existing [data-rail] delegate; Google finds carry a one-tap
@@ -3888,7 +4041,7 @@ function renderTilePage(host){
 }
 function renderOptions(host){
   var live = liveOptions();
-  if (!live.length){ draw.active = false; host.innerHTML = idleHomeHtml(); loadPopularRail(); return; }
+  if (!live.length){ draw.active = false; host.innerHTML = idleHomeHtml(); loadAnswer(); return; }
   /* pick, then spin (wave 18): tick up to LIST_PICK_MAX of the batch, then spin those. A
      lone option has nothing to spin against, so it stays a plain tap-to-open card. */
   var one = live.length === 1;
@@ -4359,8 +4512,13 @@ function nextCloseText(coh){
 
 /* Lock it in was retired in wave 18; its three jobs now live here. */
 /* the 14-day sit-out drawPool reads (RECENT_MS) */
-function rememberPick(key){
-  Store.patch({ 'lastPick': { placeKey:key, at:Date.now() } });
+function rememberPick(key, extra){
+  Store.patch({ 'lastPick': Object.assign({ placeKey:key, at:Date.now() }, extra) });
+}
+function directionsUrl(p){
+  return p.lat != null
+    ? 'https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng+(p.placeId?'&destination_place_id='+encodeURIComponent(p.placeId):'')
+    : (safeUrl(p.mapsUri) || 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' '+(p.suburb||'')));
 }
 /* Save to your list, for a discovery result: the save half of the old Save & lock it in */
 function saveResultPlace(){
@@ -4375,10 +4533,7 @@ function saveResultPlace(){
 }
 function fillResActions(p){
   /* built from the in-memory rec `p`, never place(key) — avoids the async-save race */
-  var dir = document.getElementById('res-directions');
-  dir.href = p.lat != null
-    ? 'https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng+(p.placeId?'&destination_place_id='+encodeURIComponent(p.placeId):'')
-    : (safeUrl(p.mapsUri) || 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' '+(p.suburb||'')));
+  document.getElementById('res-directions').href = directionsUrl(p);
   var call = document.getElementById('res-call');
   if (p.phone){ call.style.display = ''; call.href = 'tel:'+String(p.phone).replace(/[^+\d]/g,''); }
   else { call.style.display = 'none'; }
@@ -5272,8 +5427,8 @@ window.addEventListener('popstate', function(){
 document.querySelector('nav').addEventListener('click', function(ev){
   var b = ev.target.closest('button[data-tab]'); if (!b) return;
   /* Home is a real home button: RE-tapping it while already home abandons whatever
-     transient surface is up (discovery funnel, drawn options) and returns to the idle
-     carousels, plus scrolls to the top. Only the re-tap does this -- switching BACK to
+     transient surface is up (discovery funnel, drawn options, a stepped-to meal) and returns
+     to the one answer, plus scrolls to the top. Only the re-tap does this -- switching BACK to
      Home from another tab keeps an in-progress funnel, because leaving to check the list
      mid-decision and returning is a real flow that must not cost the funnel's state
      (fetched batches are billable). The tile and chip filters survive either way; they
@@ -5281,6 +5436,7 @@ document.querySelector('nav').addEventListener('click', function(ev){
   if (b.dataset.tab === 'spin' && document.body.dataset.tab === 'spin'){
     nearbyReset();
     draw.active = false;
+    ansSlotId = null; ansPromoted = null;
     tile = null;                                 // a cuisine page is transient too; Home means home
     renderSpin();
     window.scrollTo({ top: 0 });
@@ -5373,17 +5529,33 @@ document.getElementById('view-spin').addEventListener('click', function(ev){
   }
   var trc = ev.target.closest('[data-tilerec]');
   if (trc){ var tr2 = tilePoolRec(tile, trc.dataset.tilerec); if (tr2) openResult({ src:'nearby', rec:tr2, savedId:null }); return; }
-  /* The only place a tile spends money, and it takes a deliberate tap on a card that says so. */
-  var tsc = ev.target.closest('[data-tilesearch]');
-  if (tsc){
-    var tdef = tile && tileDef(tile);
-    if (tdef && tdef[2]){
-      nearby.wide = false;
-      setDiscCuisineOverride(tdef[2]);
-      findNearby();
-    }
+  /* the one answer */
+  if (ev.target.closest('#ansgo')){
+    var ga = currentAnswer(new Date()); if (!ga.main) return;
+    var gd = new Date(); gd.setDate(gd.getDate() + ga.slot.d);
+    /* after the tap has finished: the write re-renders Home, and pulling the link out from
+       under its own click could cancel opening Maps */
+    setTimeout(function(){ rememberPick(ga.main.id, { until:endOfDay(gd), slot:ga.slot.key }); renderSpin(); window.scrollTo({ top: 0 }); }, 0);
     return;
   }
+  if (ev.target.closest('#ansskip')){
+    var sk = currentAnswer(new Date()).main; if (!sk) return;
+    skipPlace(sk.id); renderSpin(); window.scrollTo({ top: 0 });
+    lastRemoved = null; lastRemovedVisit = null;
+    showUndoSnack(sk.name + ' is off for a week', sk.id);
+    return;
+  }
+  var alt = ev.target.closest('[data-ansalt]');
+  if (alt){ ansPromoted = alt.dataset.ansalt; renderSpin(); window.scrollTo({ top: 0 }); return; }
+  if (ev.target.closest('#ansslot') || ev.target.closest('#ansnext')){
+    var ca = currentAnswer(new Date()), si = ca.slots.map(slotId).indexOf(slotId(ca.slot));
+    ansSlotId = slotId(ca.slots[(si + 1) % ca.slots.length]); ansPromoted = null; renderSpin(); return;
+  }
+  if (ev.target.closest('#anskid')){ lsSet('lt-littleone', withLittleOne() ? '0' : '1'); ansSlotId = null; ansPromoted = null; renderSpin(); return; }
+  if (ev.target.closest('#ansreset')){ lsSet('lt-notnow', '{}'); renderSpin(); return; }
+  if (ev.target.closest('#ansspin')){ findOptions(); window.scrollTo({ top: 0 }); return; }
+  if (ev.target.closest('#answent')){ var pw = pickedNow(new Date()); if (pw) openVisitSheet(pw.p.id, null); return; }
+  if (ev.target.closest('#anschange')){ Store.patch({ 'lastPick': null }); renderSpin(); return; }
   if (ev.target.closest('#chipsexpand')){ chipsExpanded = !chipsExpanded; renderFilters(); return; }
   var fc = ev.target.closest('[data-fs]'); if (fc){ openFilterSheet(fc.dataset.fs); return; }
   if (ev.target.closest('#clearfilters')){ clearAllFilters(); draw.active = false; nearby.active = false; renderSpin(); return; }
@@ -5585,15 +5757,22 @@ function removePlaceById(id){
   Store.patch(patch);
   showUndoSnack((p.name || 'Place') + ' removed');
 }
-function showUndoSnack(msg){
+var lastSkipped = null;                                      // Not today shares the same Undo
+function showUndoSnack(msg, skippedId){
+  lastSkipped = skippedId || null;
   var s = document.getElementById('snackbar');
   document.getElementById('snacktext').textContent = msg;
   s.classList.add('show');
   clearTimeout(snackTimer);
-  snackTimer = setTimeout(function(){ s.classList.remove('show'); lastRemoved = null; lastRemovedVisit = null; }, 5000);
+  snackTimer = setTimeout(function(){ s.classList.remove('show'); lastRemoved = null; lastRemovedVisit = null; lastSkipped = null; }, 5000);
 }
 function hideSnack(){ document.getElementById('snackbar').classList.remove('show'); clearTimeout(snackTimer); }
 document.getElementById('snackundo').addEventListener('click', function(){
+  if (lastSkipped){
+    var so = readSkips(new Date()); delete so[lastSkipped]; lsSet('lt-notnow', JSON.stringify(so));
+    lastSkipped = null; hideSnack(); renderSpin();
+    return;
+  }
   if (lastRemoved){
     Store.patch({ ['places/'+lastRemoved.id]: lastRemoved.data });
     lastRemoved = null; hideSnack(); toast('Restored');
