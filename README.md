@@ -36,13 +36,13 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   the wheel render; the draw itself is unchanged. It is hidden only when nothing at all is
   saved (the Home tab is in build mode then anyway) — a filter or cuisine tile taking
   the count to zero still shows it, because it is the control that explains the emptiness.
-- **Somewhere new now lives in the + button**, alongside *Add a place by name*. Tapping +
+- **Somewhere new lives under Add** (the green + in the tab bar, so it never covers the page), alongside *Add a place by name*. Tapping +
   opens a small sheet offering both: they are the two ways to put a new place in front of
   you, and one control for the pair beats two full-width buttons above the fold. **With no
   Places key there is only one of them**, so + skips the sheet and goes straight to
   add-by-name, exactly as it always did. The **build** and **relaxation** screens still
   offer Somewhere new as an inline button — those are dead-end states whose whole job is a
-  way forward, and a FAB is too quiet a signal there.
+  way forward, and the Add button is too quiet a signal there.
 - **The cuisine tile row** sits at the top of the Home tab: nine food categories
   (Burgers, Thai, Wings, Coffee, Japanese, Bubble tea, Sandwiches, Vietnamese, Greek) as
   pills you scroll sideways. **Tapping a tile opens that cuisine's own page** (single
@@ -84,7 +84,7 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   Its cards each print their own rating and review count, which is where the
   4.5★/300+ gate is visible rather than spelled out in the heading.
 - **The picks button** puts 12 from the saved list on the board, live pool count on it.
-  **Tick up to 8, then Spin these N**; the wheel picks among your ticks, and **start over**
+  **Tick up to 8, then Spin these N**; the wheel picks among your ticks, and **Show me others**
   draws a fresh 12. The draw is **weighted**: places shown in the last few draws come up
   less often, while places that have been waiting come up more. Nothing is ever excluded.
   The wheel landing is the decision: the result opens straight on **Directions / Call /
@@ -190,7 +190,7 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
 - **The tab bar behaves like a phone app's.** Re-tapping **Home** while already home
   abandons an in-progress discovery funnel or drawn set and returns to the answer
   (switching back from another tab does NOT — a half-fetched funnel is billable state).
-  Scrolling down hides the tab bar and the + button; any upward scroll, or being near the
+  Scrolling down hides the tab bar; any upward scroll, or being near the
   top, brings them back.
 
 - **Photos repair themselves.** Google hands back a *signed, time-limited* photo URL, so a
@@ -211,7 +211,7 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
 - **Visits are a log, not a flag.** Each visit records a date, an optional 1-5
   personal rating, optional notes, and whether it's worth going back. Repeat visits
   append. Editing or deleting an old visit never moves a place between Want to try
-  and Been — that's decided only by "We went" and "Back in the pool".
+  and Been — that's decided only by "We went" and "Move back to Want to try".
 - **Keyboard, screen reader and Back.** Cards, discovery rows and filter rows are rendered as
   divs but carry real roles, labels and tab stops, and answer Enter/Space; checkbox rows report
   their state. Sheets are modal dialogs that take focus on open, return it on close, and trap
