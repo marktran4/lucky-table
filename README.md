@@ -136,15 +136,18 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   by name (Google fills the details). **We went** moves it to Been and out of the
   pool. **Swipe a row right to remove it** (a 5-second Undo snackbar appears);
   the row's detail sheet still has a Remove button too.
-  **Pick, then spin:** on Want to try, tick the circle on up to 8 photos and a
+  **Compact rows** (2026-12-26): small photo, name, cuisine and suburb, then rating, drive
+  time and whether it is open now. Tap a row for the big photo and everything else.
+  **Pick, then spin:** on Want to try, tick the circle on up to 8 rows and a
   **Spin these N** bar appears; the wheel picks among just those. Ticks are per-phone and
   clear once you tap Done on the winner.
   **Filters:** Want to try has the same chips as Home (distance, cuisine, price, rating,
   favourites, more) and they are one shared setting: narrow it on either tab and both the
   list and the draw follow. "Showing X of Y · filters on" says when the list is cut down.
   Been is never filtered, and the Home cuisine tile doesn't apply to the list.
-  **Search** and a **sort** control sit above the segments (recently added by
-  default; also longest-on-list, nearest, rating, cuisine, name). Sort order is
+  **Search** and a **sort** control sit above the segments (open now then
+  nearest by default; also recently added, longest-on-list, nearest, rating, cuisine, name).
+  Open now uses saved hours, or today's from Google where Home has already checked the place. Sort order is
   remembered on the phone; the search box is not, so reopening never shows you a
   filtered list you forgot about.
 - **Map tab** pins every saved place that has coordinates: green for want-to-try,
