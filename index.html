@@ -1739,8 +1739,8 @@ function migrateSchema(){
   /* FORWARD-ONLY. An equality check downgrades: once one phone writes v3, a still-cached
      v2 client sees 3 !== 2, runs its own migration and stamps settings/schema back to 2 —
      which then lets the v3 client re-run its migration and resurrect anything the user had
-     since deleted. Old and new clients always overlap in a PWA (the service worker is
-     network-first, but a phone that hasn't been online yet is still on the old bundle), so
+     since deleted. Old and new clients always overlap in a PWA (the service worker
+     opens the bundle already on the phone, so a deploy is always one open behind), so
      the guard has to hold for the OLDER client, not just the newer one. Never write a
      schema number lower than the one already stored. */
   var storedSchema = (state.settings && state.settings.schema) || 1;
@@ -1795,7 +1795,17 @@ function migrateSchema(){
 }
 
 /* ==================== storage layer ==================== */
-var Store = { mode:'local', ref:null };
+/* waiting: no live copy of this table has arrived yet, so edits are journalled and shown but
+   not sent. opening: the phone's saved copy is on screen while the live one is fetched. */
+var Store = { mode:'local', ref:null, waiting:true, opening:false };
+
+/* The table as this phone last saw it, or null. An empty one with no home is not a copy of
+   anything: older versions saved that when a first open was slow. */
+function savedCopy(){
+  var s = null;
+  try { s = JSON.parse(lsGet('lt-state') || 'null'); } catch(e){}
+  return s && (Object.keys(s.places || {}).length || (s.settings && s.settings.home)) ? s : null;
+}
 
 function applyLocalPatch(obj){
   Object.keys(obj).forEach(function(path){
@@ -1840,18 +1850,45 @@ function pendingDrop(id){
 }
 /* Replay everything the server never confirmed, oldest first, once per connection. Each
    entry is a set of absolute path writes, so replaying one is idempotent; the value
-   listener echoes the merged result straight back. Runs once because the SDK handles
-   later reconnects itself (queued writes go out and their ack callbacks fire). */
+   listener echoes the merged result straight back.
+
+   Store.held is the ids the SDK has been given and not yet answered. It sends those again
+   itself on every reconnect, so another copy only costs a full redraw each. An answer of any
+   kind takes the id out, so a refused edit is offered again. It lives in memory on purpose: a
+   new page, or a new Firebase app (initCloud), has an empty queue and must be given everything.
+   Only the held run at the FRONT is skipped: once an older edit has to go, the newer ones go
+   again after it, or its old value would land on top of theirs. */
 function pendingFlush(){
-  if (pendingFlushed || Store.mode !== 'cloud' || !Store.ref) return;
+  if (pendingFlushed || Store.mode !== 'cloud' || !Store.ref || Store.waiting) return;
   pendingFlushed = true;
   var q = pendingRead(), now = Date.now();
   if (!q.length) return;
   var live = q.filter(function(e){ return e && e.p && (now - (e.t||0)) <= PENDING_MAX_AGE; });
   pendingWrite(live);                          // stale entries dropped for good
-  live.forEach(function(e){
-    Store.ref.update(e.p, function(err){ if (!err) pendingDrop(e.id); });
+  var held = Store.held = Store.held || {}, from = 0;
+  while (from < live.length && held[live[from].id]) from++;
+  live.slice(from).forEach(function(e){
+    held[e.id] = true;
+    Store.ref.update(e.p, function(err){ delete held[e.id]; if (!err){ pendingDrop(e.id); syncBanner(); } });
   });
+}
+
+/* The first live table has just replaced `state`. Put the queued edits back on it before it is
+   drawn, so a tap made on the saved copy doesn't blink off until pendingFlush() echoes it.
+   An edit can be to a place the other phone has since deleted: sending that would bring the
+   place back as a nameless row, so it is dropped, unless this phone's own queue adds it first. */
+function pendingOntoLive(){
+  var have = Object.assign({}, state.places || {}), q = pendingRead(), cut = false;
+  q.forEach(function(e){
+    Object.keys((e && e.p) || {}).forEach(function(path){
+      var a = path.split('/');
+      if (a[0] !== 'places') return;
+      if (a.length === 2){ if (e.p[path] === null) delete have[a[1]]; else have[a[1]] = 1; }
+      else if (!have[a[1]]){ delete e.p[path]; cut = true; }
+    });
+  });
+  if (cut) pendingWrite(q);
+  q.forEach(function(e){ if (e && e.p && Date.now() - (e.t||0) <= PENDING_MAX_AGE) applyLocalPatch(e.p); });
 }
 
 /* ==================== sync state (phase 4) ====================
@@ -1860,15 +1897,20 @@ function pendingFlush(){
    the value listener: local writes echo back optimistically long before the server has
    seen them, so an on('value')-driven "last synced" would cheerfully report success while
    completely offline. */
-var Sync = { connected:false, lastAckAt:null, blocked:null, retrying:false };
+var Sync = { connected:false, lastAckAt:null, blocked:null, retrying:false,
+             slow:0, failed:false, tryAt:0, wait:0, timer:null };      // the last five: still waiting for the table
 
 Store.patch = function(obj){
+  if (!state) return;                    // no table loaded: nothing true to edit (the entry points say so)
   /* who touched this table, and when — the only durable record of activity. `by` on a place
      is the original author and visit.at is an editable date, so neither can answer it. */
   if (user && !obj['members/'+user+'/lastWriteAt']) obj['members/'+user+'/lastWriteAt'] = Date.now();
   var id = cloudExpected() ? pendingAdd(obj) : null;      // journalled until the server confirms it
-  if (Store.mode === 'cloud' && Store.ref){
+  if (Store.mode === 'cloud' && Store.ref && !Store.waiting){
+    var held = Store.held = Store.held || {};
+    if (id) held[id] = true;                              // the SDK has it now: pendingFlush() leaves it alone
     Store.ref.update(obj, function(err){                  // local events fire immediately (latency compensation)
+      if (id) delete held[id];
       if (!err){
         if (id) pendingDrop(id);
         Sync.lastAckAt = Date.now();
@@ -1892,24 +1934,40 @@ Store.patch = function(obj){
    Covers the case boot() cannot: the app opened with no connection, the Firebase CDN
    scripts never loaded, initLocal() ran, and so no .info/connected listener exists to
    notice the network coming back. Without this, recovery needs a manual reload. */
-function retryCloudInit(){
+function retryCloudInit(quiet){
   if (!window.FIREBASE_CONFIG) return Promise.resolve();
   if (Store.mode === 'cloud' && Store.ref){       // already live — just re-drain the journal
     pendingFlushed = false; pendingFlush(); syncBanner();
     return Promise.resolve();
   }
-  if (Sync.retrying) return Promise.resolve();
+  if (Date.now() - Sync.tryAt < 30000) return Promise.resolve();   // one at a time; older than that, it is stuck
   var key = tableKey();
-  if (!key) return Promise.resolve();
-  Sync.retrying = true; syncBanner();
+  if (!key || tableMissing) return Promise.resolve();
+  Sync.tryAt = Date.now();
+  if (!quiet) Sync.retrying = true;
+  syncBanner();
   return initCloud(key).then(function(){
-    Sync.retrying = false;
+    Sync.retrying = false; Sync.tryAt = 0;
     pendingFlushed = false; pendingFlush();
     syncBanner(); render();
     toast('Back online, syncing');
+    resumeOnboard();
   }).catch(function(){
-    Sync.retrying = false; syncBanner();
+    Sync.retrying = false; Sync.tryAt = 0; syncBanner();
+    keepTrying();
   });
+}
+/* The 'online' event misses captive portals and a server that is down, so until the database
+   is attached (from there the SDK reconnects itself) try again on a timer, less often each time. */
+function keepTrying(ms){
+  if (ms) Sync.wait = ms;
+  clearTimeout(Sync.timer);
+  if (Store.mode === 'cloud') return;
+  Sync.timer = setTimeout(function(){
+    Sync.wait = Math.min(60000, Sync.wait * 2);
+    keepTrying();
+    retryCloudInit(true);
+  }, Sync.wait);
 }
 
 function pendingCount(){ return pendingRead().length; }
@@ -1921,6 +1979,10 @@ function syncBanner(){
   var msg = '';
   if (!window.FIREBASE_CONFIG || !tableKey()){
     msg = 'Local only, open your invite link to sync';
+  } else if (Store.waiting && !state){
+    tableWait();                          // says it in the page instead
+  } else if (Store.opening){
+    msg = '';                             // still connecting: not offline until that fails
   } else if (Sync.blocked){
     msg = 'Sync blocked, check the table code in Settings';
   } else if (Store.mode !== 'cloud'){
@@ -1933,6 +1995,29 @@ function syncBanner(){
   }
   b.textContent = msg;
   b.classList.toggle('show', !!msg);
+}
+
+/* No saved copy and no live table yet. Say that, never draw an empty table: "0 on the list"
+   and "Where's home?" on a slow first open got answered, and overwrote the real home. */
+function tableWait(){
+  var cant = !Sync.connected && (Sync.failed || Sync.slow > 1 || navigator.onLine === false);
+  var html = Sync.blocked
+      ? 'This table code was not accepted. Check the link you were sent, or press and hold the Lucky Table title to enter another code.'
+      : cant ? 'Can&rsquo;t reach your table. Your list isn&rsquo;t saved on this phone yet, so it needs a connection to show it. Still trying&hellip;'
+      : (Sync.slow ? 'Still loading' : 'Loading') + ' your table&hellip;';
+  if (cant || Sync.blocked) html += '<br><button class="relaxchip" data-tableretry style="margin-top:18px">Try again</button>';
+  if (tableWait.shown === html && document.querySelector('[data-tablewait]')) return;     // keep the button's focus
+  tableWait.shown = html;
+  document.getElementById('subtag').textContent = '';
+  ['spinaction', 'listcards'].forEach(function(id){
+    document.getElementById(id).innerHTML = '<div class="empty-list" role="status" data-tablewait>' + html + '</div>';
+  });
+}
+/* True (and says so) while there is no table to act on. */
+function tableNotReady(){
+  if (state) return false;
+  toast('Your table hasn\u2019t loaded yet');
+  return true;
 }
 
 function tableKey(){
@@ -1962,9 +2047,11 @@ function handleTableNotFound(){
   try { Store.ref.off(); } catch(e){}
   Store.ref = null;
   Store.mode = 'local';
+  Store.waiting = true; Store.opening = false;
+  clearTimeout(Sync.timer);
   tableMissing = true;
   try { localStorage.removeItem('lt-key'); } catch(e){}   // don't keep retrying a code that isn't a table
-  if (!state) state = seedState();
+  state = seedState();                                    // not the saved copy: that table is gone
   syncBanner();
   render();
   startOnboard();                                         // back to the code step, which shows why
@@ -2006,10 +2093,15 @@ function initCloud(key){
     .then(function(){
       /* re-entrant: retryCloudInit() can land here again after a failed first attempt, and
          initializeApp throws on a duplicate default app */
-      if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+      if (!firebase.apps.length){
+        firebase.initializeApp(window.FIREBASE_CONFIG);
+        Store.held = null;                     // unsent writes died with the old app, if there was one
+      }
       return signInAnon();
     })
     .then(function(){
+      /* a retry can overlap an attempt that was only slow: whoever is second shares the listener */
+      if (Store.mode === 'cloud' && Store.ref) return Store.first;
       Store.ref = firebase.database().ref('luckytable/'+key);
       Store.mode = 'cloud';
       firebase.database().ref('.info/connected').on('value', function(s){
@@ -2020,7 +2112,7 @@ function initCloud(key){
         if (Sync.connected && !was){ pendingFlushed = false; setTimeout(pendingFlush, 0); }
         syncBanner();
       });
-      return new Promise(function(res){
+      return Store.first = new Promise(function(res, rej){
         Store.ref.on('value', function(snap){
           var v = snap.val();
           if (!v){
@@ -2031,14 +2123,29 @@ function initCloud(key){
             handleTableNotFound();
             return;
           }
+          var first = Store.waiting;
           state = v;
-          lsSet('lt-state', JSON.stringify(state));
+          if (first){
+            pendingOntoLive();
+            Store.waiting = false; pendingFlushed = false; Sync.blocked = null;
+          }
+          Store.opening = false;
+          /* under the key this listener is for: an invite link for another table changes tableKey() */
+          try { localStorage.setItem(scopeKey('lt-state', key), JSON.stringify(state)); } catch(e){}
           syncBanner();
           res();
           render();
           /* this snapshot just replaced everything typed offline — put it back */
           setTimeout(pendingFlush, 0);
           setTimeout(migrateSchema, 0);        // after the flush, so it sees restored offline writes
+        }, function(err){
+          /* the server refused this listener and will not revive it. Signed in, that is the
+             code; not signed in, it is a sign-in the connection cut short, so just try again */
+          if (firebase.auth && firebase.auth().currentUser) Sync.blocked = (err && err.message) || 'permission denied';
+          if (!Store.waiting){ syncBanner(); return; }
+          Store.ref = null; Store.mode = 'local';
+          try { firebase.app().delete(); } catch(e){}      // the retry starts a new one; don't leave this socket open
+          rej(err);
         });
       });
     });
@@ -2197,8 +2304,9 @@ function photoHtml(p, cls){
      its photo is already resolved lazily by loadPopPhotos/loadBroadPhotos. */
   var pid = p.id ? ' data-pid="'+esc(p.id)+'"' : '';
   if (src){
-    /* No inline onerror: see the capture-phase listener below for why one cannot work here. */
-    return '<div class="'+cls+'"'+pid+'><img src="'+esc(src)+'" alt="">'
+    /* lazy: Home draws the hidden Places list too, which downloaded every photo on the table.
+       No inline onerror: see the capture-phase listener below for why one cannot work here. */
+    return '<div class="'+cls+'"'+pid+'><img loading="lazy" src="'+esc(src)+'" alt="">'
       + '<div class="ph-emoji" style="display:none">'+emoji+'</div></div>';
   }
   return '<div class="'+cls+'"'+pid+'><div class="ph-emoji" style="display:flex">'+emoji+'</div></div>';
@@ -2235,6 +2343,28 @@ var photoTried = {};            // place id -> attempted this session (also the 
 var photoDead = {};             // place id -> its stored photoUri failed to load this session
 var photoDetailsUsed = 0;
 
+/* Cards that are not saved yet (cuisine pages, the popular rail, Somewhere new): one lookup per
+   card per session. Every photo that lands repaints the page and every repaint comes back
+   through here, so without a guard each photo still on its way is asked for again: 119 billed
+   lookups for 14 Thai cards.
+   Kept here and not on the record: those pools are saved to localStorage, where a flag would
+   block the photo all day. Keyed by the record itself, so a new day or a moved home point,
+   which build new records, starts clean, and a place on two pages gets its photo on both.
+   A failed lookup may go again on a later repaint, PHOTO_RETRY_MS on, PHOTO_ASK_MAX in all. */
+var PHOTO_ASK_MAX = 3, PHOTO_RETRY_MS = 30000;
+var photoAsks = new WeakMap();  // record -> { n: lookups made, failedAt: 0 while one is out or done }
+function askPhoto(r, landed){
+  if (r.photoUri || !r.photoName) return;
+  var a = photoAsks.get(r);
+  if (!a) photoAsks.set(r, a = { n:0, failedAt:0 });
+  else if (!a.failedAt || a.n >= PHOTO_ASK_MAX || Date.now() - a.failedAt < PHOTO_RETRY_MS) return;
+  a.n++; a.failedAt = 0;
+  Places.photo(r.photoName).then(function(uri){
+    r.photoUri = uri;
+    landed();
+  }).catch(function(){ a.failedAt = Date.now(); });
+}
+
 function placeNeedsPhoto(p){ return !!p && (!safeUrl(p.photoUri) || !!photoDead[p.id]); }
 
 /* chk() throws "<status> <body>". Google answers 400 for a lapsed photo name, but also for a
@@ -2243,17 +2373,41 @@ function photoNameRejected(err){
   var msg = String((err && err.message) || '');
   return /^40[04]\b/.test(msg) && !/api.?key/i.test(msg);
 }
+/* Repairs that land close together go out as ONE patch. Each patch redraws everything on both
+   phones and takes a slot in the unsent-edit journal, so 312 lapsed links used to cost 312
+   redraws and could push real edits out of the journal (PENDING_MAX). */
+var PHOTO_SAVE_MS = 1000;
+var photoBatch = {}, photoTimer = null;      // place id -> its patch, not saved yet
+function photoSave(id, patch){
+  photoBatch[id] = Object.assign(photoBatch[id] || {}, patch);
+  if (!photoTimer) photoTimer = setTimeout(photoFlush, PHOTO_SAVE_MS);
+}
+function photoFlush(){
+  clearTimeout(photoTimer); photoTimer = null;
+  var batch = photoBatch, out = {};
+  photoBatch = {};
+  Object.keys(batch).forEach(function(id){
+    if (!place(id)) return;                  // removed meanwhile: writing would bring back an empty shell
+    if (batch[id]['places/'+id+'/photoUri']) delete photoDead[id];   // only now: a redraw before this fails the old link again
+    Object.assign(out, batch[id]);
+  });
+  if (Object.keys(out).length) Store.patch(out);
+}
+/* the lookups are already paid for, so save them before iOS can kill the app */
+document.addEventListener('visibilitychange', function(){ if (document.hidden) photoFlush(); });
+window.addEventListener('pagehide', photoFlush);
 /* Write whatever we learned, even if only half of it worked: a photoName on the record is
    worth keeping on its own, because the next attempt is then the cheap call. `onStale` runs
    only when Google rejected the name itself: offline, over quota or a refused key would fail
    the fresh lookup too, and that lookup is billable. */
 function resolvePhoto(id, photoName, patch, onStale){
   Places.photo(photoName).then(function(uri){
-    if (uri){ patch['places/'+id+'/photoUri'] = uri; delete photoDead[id]; }
-    if (Object.keys(patch).length) Store.patch(patch);
+    if (uri) patch['places/'+id+'/photoUri'] = uri;
+    if (Object.keys(patch).length) photoSave(id, patch);
   }).catch(function(err){
-    if (Object.keys(patch).length) Store.patch(patch);
+    if (Object.keys(patch).length) photoSave(id, patch);
     else if (onStale && photoNameRejected(err)) onStale();
+    else if (!/^\d{3}\b/.test(String((err && err.message) || ''))) delete photoDead[id];   // Google never answered: patchy signal, not a known lapsed link
   });
 }
 /* Ask Google for the place's CURRENT photo name, then resolve and persist both. */
@@ -2281,9 +2435,10 @@ function fillPhoto(id, opts){
   refreshPhotoRef(id, opts);
 }
 /* Called from the render path with the places actually being drawn. Async by nature: each
-   repair lands as a Store.patch, which re-renders, and photoTried keeps that from looping. */
+   batch of repairs lands as a Store.patch, which re-renders, and photoTried keeps that from looping. */
 function fillPhotos(list){
   if (!placesKeyReady()) return;
+  if (Store.opening) return;             // billed: the other phone may have repaired these already
   (list||[]).forEach(function(p){ if (p && p.id && placeNeedsPhoto(p)) fillPhoto(p.id); });
 }
 /* The img actually failed to load -- so photoUri is present but dead, which placeNeedsPhoto
@@ -2291,9 +2446,18 @@ function fillPhotos(list){
 function photoBroke(img){
   img.style.display = 'none';
   var em = img.nextElementSibling; if (em) em.style.display = 'flex';
+  /* No signal says nothing about the link. Lazy photos make this common (scrolling offline meets
+     ones this phone never fetched), so don't spend the one attempt or count it as missing. */
+  if (navigator.onLine === false){ window.addEventListener('online', render, { once:true }); return; }
   var host = img.parentNode;
   var id = host && host.dataset ? host.dataset.pid : null;
+  if (Store.opening) return;                    // the live table redraws it, and it is repaired then if still dead
   if (id){ photoDead[id] = true; fillPhoto(id, { force:true }); }
+}
+/* It loaded after all (a patchy connection, not a lapsed link): Fetch must not offer to pay for it. */
+function photoShown(img){
+  var host = img && img.tagName === 'IMG' ? img.parentNode : null;
+  if (host && host.dataset && host.dataset.pid) delete photoDead[host.dataset.pid];
 }
 /* This whole file runs inside a strict-mode IIFE, so NOTHING in it is a global and an
    inline onerror="photoBroke(this)" attribute silently resolves to undefined -- the swap
@@ -2312,8 +2476,10 @@ document.addEventListener('error', function(ev){
   if (!em || !em.classList || !em.classList.contains('ph-emoji')) return;
   photoBroke(img);
 }, true);
+document.addEventListener('load', function(ev){ photoShown(ev.target); }, true);
 /* Settings: repair the whole list in one explicit, counted go. */
 function backfillPhotos(){
+  photoFlush();                              // found but not saved yet: don't look those up again
   var need = placesArr().filter(function(p){ return placeNeedsPhoto(p) && (p.photoName || p.placeId); });
   if (!need.length){ toast('Every place already has a photo'); return; }
   need.forEach(function(p){ photoTried[p.id] = false; fillPhoto(p.id, { nocap:true }); });
@@ -2621,7 +2787,7 @@ function fetchPopularBatch(batch){                     // resolves to how many N
   }).then(function(recs){
     popRail.loading = false;
     popRailMerge(recs);
-    if (idleRailVisible()){ rerenderIdleRail(); loadPopPhotos(); }
+    if (idleRailVisible()) rerenderIdleRail();
     return railEligible().length - before;
   }).catch(function(){ popRail.loading = false; popRail.error = true; if (idleRailVisible()) rerenderIdleRail(); return 0; });
 }
@@ -2663,7 +2829,7 @@ function railShouldWalk(){
   return true;
 }
 function loadPopularRail(){                            // idle-render hook: today's pool, from cache or one daily build
-  if (!placesKeyReady() || !home()) return;
+  if (!placesKeyReady() || !home() || Store.opening) return;
   var today = railDay(), hk = homeKey();
   if (popRail.day === today && popRail.homeKey === hk && popRail.recs.length){ loadPopPhotos(); return; }  // in memory already
   if (!railShouldWalk()) return;
@@ -2684,14 +2850,12 @@ function morePopular(){                                // "Show more" tap: revea
   ensureRail(want, function(){ railClicks++; rerenderIdleRail(); });
 }
 function loadPopPhotos(){                              // only pay for photos actually on screen; cache the URLs
-  if (!placesKeyReady()) return;
+  if (!placesKeyReady() || popRail.filling) return;   // mid-walk each batch reshuffles the rail: ask once it settles
   railOrder(railEligible()).slice(0, railVisibleCount()).forEach(function(r){
-    if (r.photoUri || !r.photoName) return;
-    Places.photo(r.photoName).then(function(uri){
-      r.photoUri = uri;
+    askPhoto(r, function(){
       popCacheWrite();                                // persist the URL so a same-day reopen shows it free
       if (idleRailVisible()) rerenderIdleRail();
-    }).catch(function(){});
+    });
   });
 }
 /* ==================== cuisine pages (tile -> its own page) ====================
@@ -2771,12 +2935,10 @@ function loadTilePhotos(label){
   var e = tilePoolEntry(label);
   if (!e) return;
   e.recs.slice(0, TILE_POOL_MAX_SHOW).forEach(function(r){
-    if (r.photoUri || !r.photoName) return;
-    Places.photo(r.photoName).then(function(uri){
-      r.photoUri = uri;
+    askPhoto(r, function(){
       tilePoolCacheWrite();
       if (tile === label) renderSpin();
-    }).catch(function(){});
+    });
   });
 }
 function tilePoolRec(label, placeId){
@@ -3000,6 +3162,7 @@ function readLiveHours(){
   try { var c = JSON.parse(lsGet('lt-livehours') || 'null'); if (c && c.day === liveHoursDay && c.h) liveHours = c.h; } catch(e){}
 }
 function loadAnswer(){
+  if (Store.opening) return;                    // billed: ask about the live table's answer, not the saved copy's
   if (!placesKeyReady() || pickedNow(new Date())) return;
   var p = currentAnswer(new Date()).main;
   if (!p || !p.placeId || liveHours[p.id] || answerAsked[p.id] || answerChecks >= ANSWER_CHECK_MAX) return;
@@ -3315,24 +3478,15 @@ function goFinal(recs){
   loadFinalPhotos();
 }
 function autoPickThree(){ goFinal(sample(nearby.broad, Math.min(3, nearby.broad.length))); }
-/* broad stage: resolve photos for the 15 shown rows only (one cheap media call each, cached on the rec) */
-function loadBroadPhotos(){
-  if (!placesKeyReady()) return;
-  nearby.broad.forEach(function(r){
-    if (r.photoUri || !r.photoName) return;
-    Places.photo(r.photoName).then(function(uri){
-      r.photoUri = uri;
-      if (nearby.active && nearby.stage === 'broad') renderDiscovery(document.getElementById('spinaction'));
-    }).catch(function(){});
-  });
-}
-function loadFinalPhotos(){
-  nearby.final.forEach(function(r){
-    if (r.photoUri || !r.photoName) return;
-    Places.photo(r.photoName).then(function(uri){
-      r.photoUri = uri;
-      if (nearby.active && nearby.stage === 'final') renderDiscovery(document.getElementById('spinaction'));
-    }).catch(function(){});
+/* resolve photos for the shown rows only (one cheap media call each, cached on the rec) */
+function loadBroadPhotos(){ if (placesKeyReady()) nearby.broad.forEach(askNearbyPhoto); }
+function loadFinalPhotos(){ nearby.final.forEach(askNearbyPhoto); }
+/* A pick can reach the wheel with its photo still on the way, so look at what is on screen when
+   it lands, not at which stage asked. */
+function askNearbyPhoto(r){
+  askPhoto(r, function(){
+    var shown = nearby.stage === 'final' ? nearby.final : nearby.broad;
+    if (nearby.active && shown.indexOf(r) >= 0) renderDiscovery(document.getElementById('spinaction'));
   });
 }
 function nearbyRec(placeId){
@@ -3532,7 +3686,9 @@ function render(){
   if (!state) return;
   document.getElementById('subtag').textContent = placesArr().filter(function(p){return !isBeen(p);}).length + ' on the list';
   renderSpin();
-  renderList();
+  /* not the hidden list while opening: its hundreds of photos would be fetched ahead of the
+     live table. Going to Places draws it, and so does the table arriving. */
+  if (!Store.opening || document.body.dataset.tab === 'list') renderList();
   /* the other phone can add, remove or visit a place while the map is on screen —
      don't refit, or the viewport would jump under the user's finger */
   if (Maps.map) renderMapMarkers(false);
@@ -4268,6 +4424,7 @@ function spinListWheel(){
 function listFiltered(){ return computePool({ ignoreTile:true }); }
 
 function renderList(){
+  if (!state) return;
   /* The picks button, at the top of the tab that holds the list it draws from. It is a
      saved-list action, so it belongs with the saved list -- and the Dine out tab is a
      browse surface now, not a stack of buttons. Tapping it hands off to the Dine out tab,
@@ -5283,13 +5440,15 @@ function renderSettings(){
     + (function(){
         /* An explicit, counted way to repair every lapsed photo at once. Browsing repairs
            at most PHOTO_DETAILS_MAX per session on purpose; this is the user asking for the
-           rest, with the cost stated before the tap rather than after. */
+           rest, with the cost stated before the tap rather than after.
+           Photos load only near the screen, so a lapsed link nobody scrolled to is not known
+           to be broken: a zero here means none found so far, never that all are fine. */
         var miss = photosMissingCount();
         return miss
           ? settingsRow('Missing photos', miss + ' place' + (miss === 1 ? '' : 's')
-              + ', up to ' + miss + ' Google lookup' + (miss === 1 ? '' : 's'),
+              + ' found so far, up to ' + miss + ' Google lookup' + (miss === 1 ? '' : 's'),
               'set-photofill', 'Fetch')
-          : settingsRow('Photos', 'Every place has one');
+          : settingsRow('Photos', 'None missing so far. Each is checked, and fixed if needed, when you scroll to it');
       })()
     + settingsRow('Calls today', stats.total
         ? stats.total + ', ' + kinds.map(function(k){ return esc(k) + ' ' + stats.byKind[k]; }).join(', ')
@@ -5318,6 +5477,7 @@ function validateKm(){
   return msg ? null : { near:n, mid:m };
 }
 function openSettings(){
+  if (tableNotReady()) return;
   codeRevealed = false;
   renderSettings();
   document.getElementById('settings-overlay').classList.add('show');
@@ -5569,6 +5729,7 @@ document.getElementById('view-list').addEventListener('click', function(ev){
    add one you already know. With no Places key there is only ever one of those, so the
    sheet would be a pointless tap -- go straight to add-by-name, exactly as it used to. */
 document.getElementById('fab').addEventListener('click', function(){
+  if (tableNotReady()) return;
   if (!placesKeyReady()){ openAdd(); return; }
   document.getElementById('new-overlay').classList.add('show');
 });
@@ -5986,6 +6147,9 @@ document.getElementById('settings-overlay').addEventListener('input', function(e
 /* reconnect triggers — boot() cannot cover the case where the Firebase scripts never
    loaded, so the app has to notice the network itself */
 window.addEventListener('online', function(){ retryCloudInit(); });
+document.addEventListener('click', function(ev){
+  if (ev.target.closest && ev.target.closest('[data-tableretry]')){ toast('Trying again\u2026'); retryCloudInit(); }
+});
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible' && (Store.mode !== 'cloud' || pendingCount())) retryCloudInit();
 });
@@ -6155,6 +6319,7 @@ document.getElementById('switch-overlay').addEventListener('click', function(ev)
 /* home overlay */
 var homeFlow = { token:'', timer:null };
 function openHome(){
+  if (!home() && !canAskHome()){ toast('Your table hasn\u2019t loaded yet'); return; }
   homeFlow = { token: uid()+uid(), timer:null };
   document.getElementById('home-search').value = '';
   document.getElementById('home-suggests').innerHTML = '';
@@ -6272,13 +6437,34 @@ function onboardNeeded(){
   if (!home()) need.push('home');
   return need;
 }
+/* Home is written for everyone at the table, so it is only asked for once the table itself has
+   said it has none: never while it is loading. A table being started here has nothing to lose. */
+function canAskHome(){
+  return !Store.waiting || tableMissing || joinIntent === 'create' || !window.FIREBASE_CONFIG || !tableKey();
+}
+/* What is missing AND can be asked for now. A code that opened no table is missing, even though
+   the link still carries it. */
+function onboardAsk(){
+  return (tableMissing && tableKey() ? ['code'] : []).concat(onboardNeeded().filter(function(s){
+    return s !== 'home' || canAskHome();
+  }));
+}
+/* The table arrived after boot had stopped waiting for it. Leaves a sheet someone is typing in alone. */
+function resumeOnboard(){
+  if (!onboard.active) startOnboard();
+  else if (!document.getElementById('onboard-overlay').classList.contains('show')) onboardNext();
+}
 function startOnboard(){
-  onboard.steps = onboardNeeded();
+  onboard.steps = onboardAsk();
   if (!onboard.steps.length){ onboard.active = false; closeOverlay('onboard-overlay'); return; }
   onboard.i = 0;
   onboard.active = true;
   renderOnboard();
   document.getElementById('onboard-overlay').classList.add('show');
+}
+function onboardSkip(step){
+  if (step === 'code' && tableMissing) return false;
+  return onboardStepDone(step) || (step === 'home' && !canAskHome());
 }
 function onboardStepDone(step){
   if (step === 'code') return !(window.FIREBASE_CONFIG && !tableKey());
@@ -6295,11 +6481,11 @@ function onboardStepDone(step){
    the start is a promise; keep it. */
 function onboardNext(){
   if (!onboard.active) return;
-  while (onboard.i < onboard.steps.length && onboardStepDone(onboard.steps[onboard.i])) onboard.i++;
+  while (onboard.i < onboard.steps.length && onboardSkip(onboard.steps[onboard.i])) onboard.i++;
   if (onboard.i >= onboard.steps.length){
     /* a gate can still be open if something was answered out of band — start a fresh pass
        rather than closing onto a half-set-up app */
-    if (onboardNeeded().length){ startOnboard(); return; }
+    if (onboardAsk().length){ startOnboard(); return; }
     onboard.active = false;
     closeOverlay('onboard-overlay');
     render();
@@ -6382,7 +6568,8 @@ document.getElementById('onboard-overlay').addEventListener('click', function(ev
     location.hash = 'k=' + m[1];
     migrateScopedStorage(); scopeTouch();            // the device caches have a table to belong to now
     joinIntent = 'join'; tableMissing = false;
-    toast('Joining…');
+    state = null;                                    // whatever is on screen is not this table
+    closeOverlay('onboard-overlay');                 // the page says it is loading; the next step reopens this
     connectAndReady(m[1]).then(function(){ render(); syncBanner(); onboardNext(); });
     return;
   }
@@ -6445,16 +6632,42 @@ function connectAndReady(key){
   return new Promise(function(resolve){
     var settled = false;
     var settle = function(){ if (!settled){ settled = true; resolve(); } };
-    initCloud(key).then(settle).catch(function(){
-      toast('Sync unavailable, using this phone only'); initLocal().then(settle);
-    });
-    setTimeout(function(){                         // 4s offline fallback: never hang on a blank screen
-      if (settled) return;
-      if (!state){ try { state = JSON.parse(lsGet('lt-state')||'null'); } catch(e){} if (!state) state = seedState(); }
+    /* No live table yet: use the saved copy. With none, keep waiting and say so (tableWait),
+       because an empty table drawn here looks real. Only a table being started may be empty. */
+    var fallBack = function(){
+      if (!Store.waiting || tableMissing) return;
+      if (!state) state = savedCopy() || (joinIntent === 'create' ? seedState() : null);
+      if (Store.opening){ Store.opening = false; render(); }
       syncBanner();
-      settle();
-    }, 4000);
+      if (state) settle();
+    };
+    Sync.slow = 0; Sync.failed = false;
+    syncBanner();
+    initCloud(key).then(function(){ if (settled) resumeOnboard(); else settle(); }).catch(function(){
+      Sync.failed = true;
+      fallBack();
+      if (state) toast('Sync unavailable, using this phone only');
+      keepTrying(5000);
+    });
+    setTimeout(function(){ Sync.slow = 1; fallBack(); }, 4000);      // 4s offline fallback: never hang on a blank screen
+    setTimeout(function(){ Sync.slow = 2; syncBanner(); }, 10000);   // this long without even a connection is not just slow
+    keepTrying(30000);                                               // in case that attempt never answers at all
   });
+}
+/* Someone set up on this phone sees their saved list at once and the connection happens behind
+   it. Anyone else (no home, no name, nothing saved) has a question coming, so waits as before. */
+function openSaved(){
+  var s = user ? savedCopy() : null;
+  if (!s || !s.settings || !s.settings.home || !Object.keys(s.places || {}).length) return false;
+  state = s;
+  Store.opening = true;
+  return true;
+}
+/* After the frame is on screen, or soon anyway when the app is opened in the background. */
+function afterPaint(fn){
+  var ran = false, go = function(){ if (!ran){ ran = true; fn(); } };
+  requestAnimationFrame(function(){ setTimeout(go, 0); });
+  setTimeout(go, 1000);
 }
 function boot(){
   if ('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
@@ -6462,12 +6675,17 @@ function boot(){
   if (!window.FIREBASE_CONFIG){ initLocal().then(afterReady); return; }
   var key = tableKey();
   if (!key){ startOnboard(); return; }             // the sheet connects once a code is entered
+  if (openSaved()){
+    afterReady();
+    afterPaint(function(){ connectAndReady(key).then(resumeOnboard); });
+    return;
+  }
   connectAndReady(key).then(afterReady);
 }
 function afterReady(){
   render();
   syncBanner();
-  if (onboardNeeded().length) startOnboard();
+  if (onboardAsk().length) startOnboard();
 }
 boot();
 
