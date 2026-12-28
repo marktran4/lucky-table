@@ -1833,10 +1833,51 @@ var pendingSeq = 0, pendingFlushed = false;
 
 function cloudExpected(){ return !!(window.FIREBASE_CONFIG && localStorage.getItem('lt-key')); }
 function pendingRead(){
-  try { var q = JSON.parse(lsGet(PENDING_KEY)||'[]'); return Array.isArray(q) ? q : []; }
+  try { var q = JSON.parse((pendingUnsaved() ? pendingMem.v : lsGet(PENDING_KEY))||'[]'); return Array.isArray(q) ? q : []; }
   catch(e){ return []; }
 }
-function pendingWrite(q){ lsSet(PENDING_KEY, JSON.stringify(q)); }
+/* An unsent edit exists nowhere else, and everything else this app stores can be fetched again,
+   so when the phone's storage is full the edits win. The space (about 5MB) is shared with every
+   other app on this web address, so it can fill up however short the list is.
+   In order: the room kept aside for this, other tables' caches, this table's Google results,
+   then its saved list. Never any table's queue, or who this phone is. If even that is not
+   enough the queue is held in memory, which still sends while the app is open, and the banner
+   says so. */
+var SPARE_KEY = 'lt-spare', SPARE_SIZE = 65536;      // a few hundred ordinary edits
+var pendingMem = null;                               // { k: storage key, v: the queue as text } when it would not save
+function pendingUnsaved(){ return !!pendingMem && pendingMem.k === scopeKey(PENDING_KEY); }
+function spareKeep(){                                // all of it, or as much as fits
+  try { var have = (localStorage.getItem(SPARE_KEY) || '').length; } catch(e){ return; }
+  for (var n = SPARE_SIZE; n > have && n > 200; n = n >> 1){
+    try { localStorage.setItem(SPARE_KEY, new Array(n + 1).join('.')); return; } catch(e){}
+  }
+}
+function roomKeys(){
+  var mine = [], others = [], bases = ['lt-tilepool', 'lt-poprail', 'lt-state'];
+  try {
+    for (var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i), base = k.split('::')[0];
+      if (k.indexOf('::') > 0 && bases.indexOf(base) >= 0 && k !== scopeKey(base)) others.push(k);
+    }
+  } catch(e){}
+  bases.forEach(function(b){ mine.push(scopeKey(b)); });
+  return [SPARE_KEY].concat(others, mine);
+}
+function pendingWrite(q){
+  var k = scopeKey(PENDING_KEY), v = JSON.stringify(q), drop = null;
+  for (;;){
+    try {
+      localStorage.setItem(k, v);
+      pendingMem = null;
+      if (!q.length) spareKeep();                    // all sent: set the room aside again
+      return;
+    } catch(e){}
+    if (!drop) drop = roomKeys();
+    if (!drop.length) break;
+    try { localStorage.removeItem(drop.shift()); } catch(e){}
+  }
+  pendingMem = { k:k, v:v };
+}
 function pendingAdd(obj){
   var id = Date.now().toString(36)+'-'+(++pendingSeq);
   var q = pendingRead();
@@ -1876,8 +1917,11 @@ function pendingFlush(){
 /* The first live table has just replaced `state`. Put the queued edits back on it before it is
    drawn, so a tap made on the saved copy doesn't blink off until pendingFlush() echoes it.
    An edit can be to a place the other phone has since deleted: sending that would bring the
-   place back as a nameless row, so it is dropped, unless this phone's own queue adds it first. */
-function pendingOntoLive(){
+   place back as a nameless row, so it is dropped, unless this phone's own queue adds it first.
+   `saved`: `state` is this phone's saved copy instead. That can be older than the queue (it is
+   the bigger of the two, so it stops fitting first), so the edits go on top there too, but it
+   is no proof that a place is gone, so nothing is dropped from the queue. */
+function pendingOntoLive(saved){
   var have = Object.assign({}, state.places || {}), q = pendingRead(), cut = false;
   q.forEach(function(e){
     Object.keys((e && e.p) || {}).forEach(function(path){
@@ -1887,7 +1931,7 @@ function pendingOntoLive(){
       else if (!have[a[1]]){ delete e.p[path]; cut = true; }
     });
   });
-  if (cut) pendingWrite(q);
+  if (cut && !saved) pendingWrite(q);
   q.forEach(function(e){ if (e && e.p && Date.now() - (e.t||0) <= PENDING_MAX_AGE) applyLocalPatch(e.p); });
 }
 
@@ -1972,6 +2016,11 @@ function keepTrying(ms){
 
 function pendingCount(){ return pendingRead().length; }
 
+function offlineMsg(){
+  return pendingUnsaved() ? 'Offline and phone storage is full. Keep the app open until you\u2019re back online'
+                          : 'Offline, changes saved on this phone';
+}
+
 /* Silent when healthy. The banner only ever appears when something needs saying. */
 function syncBanner(){
   var b = document.getElementById('modebanner');
@@ -1986,9 +2035,9 @@ function syncBanner(){
   } else if (Sync.blocked){
     msg = 'Sync blocked, check the table code in Settings';
   } else if (Store.mode !== 'cloud'){
-    msg = Sync.retrying ? 'Reconnecting…' : 'Offline, changes saved on this phone';
+    msg = Sync.retrying ? 'Reconnecting…' : offlineMsg();
   } else if (!Sync.connected){
-    msg = 'Offline, changes saved on this phone';
+    msg = offlineMsg();
   } else {
     var n = pendingCount();
     if (n) msg = 'Syncing ' + n + (n === 1 ? ' change…' : ' changes…');
@@ -6636,7 +6685,8 @@ function connectAndReady(key){
        because an empty table drawn here looks real. Only a table being started may be empty. */
     var fallBack = function(){
       if (!Store.waiting || tableMissing) return;
-      if (!state) state = savedCopy() || (joinIntent === 'create' ? seedState() : null);
+      if (!state && (state = savedCopy())) pendingOntoLive(true);
+      if (!state && joinIntent === 'create') state = seedState();
       if (Store.opening){ Store.opening = false; render(); }
       syncBanner();
       if (state) settle();
@@ -6660,6 +6710,7 @@ function openSaved(){
   var s = user ? savedCopy() : null;
   if (!s || !s.settings || !s.settings.home || !Object.keys(s.places || {}).length) return false;
   state = s;
+  pendingOntoLive(true);
   Store.opening = true;
   return true;
 }
@@ -6672,6 +6723,7 @@ function afterPaint(fn){
 function boot(){
   if ('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
   apiPrune();
+  spareKeep();
   if (!window.FIREBASE_CONFIG){ initLocal().then(afterReady); return; }
   var key = tableKey();
   if (!key){ startOnboard(); return; }             // the sheet connects once a code is entered
