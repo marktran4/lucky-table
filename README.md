@@ -226,6 +226,10 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
 - **Anything that reaches an href or src is filtered** (`safeUrl`): a place's website is stored
   on the table and editable, so a `javascript:` URL parked there would otherwise fire from the
   other phone. Non-http(s)/tel schemes are dropped, not sanitised.
+- **An unsent edit outranks everything else on the phone.** Storage is shared with every other app
+  on the same web address. When it is full the app gives up, in order, 64KB it keeps aside for this,
+  other tables' caches, saved Google results, then its own saved list (all of it can be fetched
+  again). If an edit still can't be stored, the banner says to keep the app open.
 - **An edit is sent once.** It stays in this phone's queue until the server confirms it, and is
   handed to Firebase once per page load, again only if it was refused or an older one must go first.
 - **Sync is silent when it's fine.** A banner appears only when you're offline, when
