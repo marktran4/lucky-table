@@ -200,10 +200,11 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   fails to load repairs itself on the spot, and any place on screen without a picture gets
   one. **Places saved before this** have no `photoName`, so they cost one Details call each
   to learn it; that path is rationed to 8 per session while browsing, one attempt per place,
-  and only for cards actually on screen. **Settings → Google Places API → Missing photos**
-  shows how many are left and how many lookups fixing them would cost, and *Fetch* lifts the
-  cap. A place added by name only has no Google record, so it keeps the emoji and costs
-  nothing.
+  and only for cards actually on screen. Photos load as they come near the screen, and repairs
+  that finish within a second of each other are saved as one change. **Settings → Google Places
+  API → Missing photos** shows how many have been found broken so far (one never scrolled to has
+  not been checked) and how many lookups fixing them would cost, and *Fetch* lifts the cap. A
+  place added by name only has no Google record, so it keeps the emoji and costs nothing.
 
 - **A star** marks a favourite. `★ Favourites` (behind the ☰ Filters pill) draws only
   from starred places; it clears with **Clear all** like every other filter, and it
@@ -225,9 +226,16 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
 - **Anything that reaches an href or src is filtered** (`safeUrl`): a place's website is stored
   on the table and editable, so a `javascript:` URL parked there would otherwise fire from the
   other phone. Non-http(s)/tel schemes are dropped, not sanitised.
+- **An edit is sent once.** It stays in this phone's queue until the server confirms it, and is
+  handed to Firebase once per page load, again only if it was refused or an older one must go first.
 - **Sync is silent when it's fine.** A banner appears only when you're offline, when
   changes are queued, or when the table code is rejected. It reconnects and re-sends
   by itself, including when the app was opened with no connection at all.
+- **Opens on the phone's saved copy.** The list is drawn at once from the copy this phone already
+  holds and the live table replaces it when it arrives. Until then edits are queued, and the
+  billed checks (hours, photo repairs) wait. With no saved copy the app says it is still loading,
+  or that it can't reach the table, and keeps trying: it never shows an empty table or asks for home.
+  The app's own files come from the phone too (`sw.js`), so a new deploy shows on the second open.
 
 ---
 
@@ -340,12 +348,13 @@ GitHub Pages. First build can take a minute.
 - One static page: `index.html` (all CSS/JS inline), `sw.js` offline shell,
   `manifest.webmanifest` + icons. Cloned from Dinner Wheel: Firebase Realtime
   Database (compat CDN), path-patch writes, `on('value')` listener, localStorage
-  mirror, 4s offline-fallback boot, `#k=` table-code pairing, who-is-this-phone
+  mirror drawn first at boot, 4s offline fallback, `#k=` table-code pairing, who-is-this-phone
   overlay.
 - Google Places (New) calls, in full: the add flow (autocomplete + details + photo), an
   open-check when you open a *saved* place's result card and one for the Home answer, "Refresh details", the daily
-  **Most popular nearby** pool (once per day per phone, then free from cache), a photo per
-  card actually shown, a **Somewhere new** search per batch, and a dish-notes lookup the
+  **Most popular nearby** pool (once per day per phone, then free from cache), one photo lookup
+  per card shown (kept in memory for the session, `askPhoto`; one that fails is tried again on a
+  later repaint, at least 30 seconds on, three tries in all), a **Somewhere new** search per batch, and a dish-notes lookup the
   first time a place's result card is opened (cached for 30 days, deduped in flight).
   Drawing from the saved list and spinning the wheel still cost nothing — opening hours
   are stored and checked client-side.
