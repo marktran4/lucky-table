@@ -1,10 +1,9 @@
 # Lucky Table
 
-The going-out sibling of Dinner Wheel. A shared shortlist of Melbourne
-restaurants you want to try, narrowed to three, with an optional spin wheel to
-break the tie. Two people, one table code, warm-paper look, plum accent.
+A shared shortlist of restaurants you want to try, with one suggestion for right now and a spin
+wheel to break ties. Two people, one table code, dark look, green accent.
 
-**Live app:** https://marktran4.github.io/lucky-table/ (after first deploy)
+**Live app:** https://marktran4.github.io/lucky-table/
 
 ## Put it on your phone
 
@@ -27,7 +26,7 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   has skipped places or has the little-one switch set differently.
   The answer's hours are **checked with Google once per place per day** (public holidays), at
   most 12 lookups a session; if it is shut, the next one steps up. Places with unknown hours
-  are never the answer but still turn up in draws. The old carousels are gone.
+  are never the answer but still turn up in draws.
 - **Your picks now lives at the top of the Places tab** — the tab that holds the list a
   draw actually runs over, so the action sits with its own data. The button carries **the
   table's own name for its picks** — "Our Picks" until someone renames it in Settings (this
@@ -79,8 +78,7 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   URLs come from cache), which is cheaper than the old fetch-on-every-open. It
   shows 6 to start; each **Show more** tap reveals 5 more from the day's pool for
   up to 3 taps, then the button retires. It shows even when the saved list is
-  empty, and it sits **below** the two entry points — it is a suggestion, not the
-  main event, and above them it pushed the primary button toward the fold.
+  empty, but only on the build screen and when nothing fits.
   Its cards each print their own rating and review count, which is where the
   4.5★/300+ gate is visible rather than spelled out in the heading.
 - **The picks button** puts 12 from the saved list on the board, live pool count on it.
@@ -88,8 +86,7 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   draws a fresh 12. The draw is **weighted**: places shown in the last few draws come up
   less often, while places that have been waiting come up more. Nothing is ever excluded.
   The wheel landing is the decision: the result opens straight on **Directions / Call /
-  Mark visited**, and a saved winner sits out the next 14 days of draws. (Lock it in and
-  Show 3 others were retired 2026-10-24.)
+  Mark visited**, and a saved winner sits out the next 14 days of draws.
   **Somewhere new** is Google discovery of new nearby spots. Tap a card or
   **Spin the wheel** for the 3-wedge tie-breaker; a discovery result has **Save to your
   list**. Mega fast-food franchises (McDonald's, KFC,
@@ -109,7 +106,7 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   **How good does it need to be?** (rating floor). Every step has a **Skip**, and
   skipping means *no constraint* — never a quiet default. The answers then run the
   same nearby search as before. They are **session-local**: they never write to the
-  filter chips and never survive a reload.
+  filter chips. The last set is kept on the phone for 30 days and offered as **Same as last time**.
   The results list carries the answers on **one tappable line** at the top
   ("< 5 km · Thai, Viet · $$ · 4.0★+"); tapping a segment reopens the flow at that
   question. Open now / meal window are not flow questions, so they still come from
@@ -123,8 +120,8 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   is ranked by POPULARITY at your home point (the best spots), and every later
   batch is ranked by DISTANCE from a search centre that rotates around home and
   expands outward each full rotation. Results accumulate into a growing pool with
-  a "seen" set, so "show a different 15" and repeated Somewhere new searches only show
-  places you haven't seen this session (verified live: ~15 all-new per tap). When
+  a "seen" set, so **Show more** and repeated Somewhere new searches only add
+  places you haven't seen this session. When
   Google is genuinely tapped out it recycles the pool rather than dead-ending.
   A **30-day seen ledger** on the phone carries that across reloads too, so reopening the
   app no longer re-serves the same top-20 it showed yesterday; it is a preference, not a
@@ -156,27 +153,21 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
   open of this tab**, never at app boot, and the view makes zero Places calls.
 - **Settings** (gear, top right) covers the home point and distance rings, who this
   phone is, **what this table calls its picks**, **Never suggest**, the masked table
-  code + copy-invite-link, sync status, and the Places API state. Most of this used
-  to be reachable once at first launch and never again.
+  code + copy-invite-link, sync status, and the Places API state.
 - **Never suggest** is per table and starts empty. Add a word (say `indian`, or
   `oyster`) and it is matched anywhere in a place's cuisine, on every phone at the
-  table, for both the saved list and Google discovery. This used to be a hardcoded
-  list in the source, which was fine as one household's preference and wrong the
-  moment a second table existed — an invisible exclusion nobody could see or undo.
+  table, for both the saved list and Google discovery.
   The mega fast-food block (`BANNED_NAME`) is deliberately **not** part of this: it
   is a product stance about what the app is for, not a taste, so it stays global.
 - **People at the table are data.** Each member has a name they typed and a colour;
   bylines and visit logs use them. Records written before this still render, falling
   back to the original two names. A new person joins by opening the invite link and
   tapping **Someone else** on the "who's on this phone?" step.
-- **A new table starts in build mode.** Below **five** saved places the Home tab is a
-  progress screen, not a picker: "Build your table — save 5 places you'd actually eat at",
+- **A new table starts in build mode.** Below **three** saved places the Home tab is a
+  progress screen, not a picker: "Build your table", with
   a progress bar, the Popular in your area rail, and *Add one by name*. Every rail card has a
   one-tap **+** that saves it straight to the list with no sheet in between (the card body
-  still opens the detail sheet). At five it celebrates and the normal home screen appears.
-  Five is the single number used by the copy, the bar and the unlock alike — at three every
-  draw returns the identical three cards and the wheel is decorative, which is a worse first
-  impression than one more tap of saving.
+  still opens the detail sheet). At three it celebrates and the normal home screen appears.
   Build mode needs a home point and a Places key, because without them the rail is empty and
   it would be a progress bar over nothing; that case gets **Set your area** instead, and
   adding by name works with neither.
@@ -195,12 +186,10 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
 
 - **Photos repair themselves.** Google hands back a *signed, time-limited* photo URL, so a
   place saved months ago eventually loses its picture and falls back to the cuisine emoji.
-  Saved places now also store `photoName` — the stable resource id — so a lapsed photo can
-  be re-resolved with a cheap Photo call instead of a full Details call. A card whose image
-  fails to load repairs itself on the spot, and any place on screen without a picture gets
-  one. **Places saved before this** have no `photoName`, so they cost one Details call each
-  to learn it; that path is rationed to 8 per session while browsing, one attempt per place,
-  and only for cards actually on screen. Photos load as they come near the screen, and repairs
+  Photo names expire too, so a card whose image fails to load first retries its stored name and
+  then asks Google for the `photos` field only, which is far cheaper than a full Details call.
+  That is rationed to 40 lookups per session while browsing, one attempt per place, and only for
+  cards actually on screen. Photos load as they come near the screen, and repairs
   that finish within a second of each other are saved as one change. **Settings → Google Places
   API → Missing photos** shows how many have been found broken so far (one never scrolled to has
   not been checked) and how many lookups fixing them would cost, and *Fetch* lifts the cap. A
@@ -243,107 +232,24 @@ break the tie. Two people, one table code, warm-paper look, plum accent.
 
 ---
 
-# What's left for Mark (one-time setup)
+# Setup reference
 
-Roughly 20 minutes, all in the browser console. Nothing here is committed to git.
+Setup is done; this is what to know if any of it has to be redone.
 
-## 1. Firebase rule (about 2 min, no new project)
-
-Lucky Table reuses the existing **dinner-wheel** Firebase project, just a new
-top-level node. In the Firebase console for `dinner-wheel-7de5f`:
-
-- **Build > Realtime Database > Rules**, add the `luckytable` block alongside the
-  existing `mealwheel` one, then **Publish**:
-
-  ```json
-  {
-    "rules": {
-      "mealwheel":  { "$house": { ".read": true, ".write": true } },
-      "luckytable": { "$table": { ".read": true, ".write": true } }
-    }
-  }
-  ```
-
-Same open-under-an-unguessable-code model Dinner Wheel already uses.
-
-## 2. Google Cloud: Places API (New) key (about 15 min)
-
-This is the only real prerequisite. Without it the add-flow still works by manual
-name entry, but there's no autocomplete or live open-check.
-
-1. In the same Google Cloud project (or any project with billing), **enable the
-   Places API (New)**. Billing must be on even though expected spend is $0.
-2. **APIs & Services > Credentials > Create credentials > API key.** Leave it
-   **unrestricted for now** (the seed script can't use a referrer-locked key).
-3. **Set the guardrails before you share the app:**
-   - Budget: **$5/month** budget with alerts at 50% and 100%.
-   - Quota: **per-SKU** daily caps on Places API (New) — a single "requests/day"
-     number does not exist, each request type has its own row:
-     `SearchNearby` **500**, `GetPlace` **500**, `AutocompletePlaces` **500**,
-     `GetPhotoMedia` **1,000**. Google's defaults are 75,000-175,000/day, i.e.
-     effectively uncapped. Two phones use well under 100/day in total, so these
-     leave roughly 15x headroom while capping a runaway at about US$36/day
-     instead of US$2,600. **Verified 2026-08-28: these were never applied** —
-     the caps this file prescribed had only ever been written down.
-     Quotas reset at midnight US Pacific, so a tripped cap means the rail,
-     discovery and add-search are dead until then; the saved-list draw, the
-     wheel and everything else keep working, because they make no API calls.
-4. After seeding (step 5) come back and lock the key down:
-   - **API restriction:** Places API (New) only.
-   - **Application restriction:** HTTP referrers, `https://marktran4.github.io/*`
-     (add `http://localhost:*` only while developing, remove after).
-
-## 3. Paste the keys
-
-- **Firebase web config** is already in `firebase-config.js` (reused from
-  dinner-wheel, public by design). Nothing to do.
-- **Places key** goes in `places-config.js`, replacing `REPLACE_ME_PLACES_KEY`:
-
-  ```js
-  window.PLACES_API_KEY = "your-key-here";
-  ```
-
-  Or just paste the key to Claude and it will drop it in.
-
-## 4. Generate and share the table code
-
-The table code is the private room key. It is **never committed** and lives only
-in the URL hash.
-
-- Pick any random string, 8+ letters/numbers/dashes (e.g. `lucky-EXAMPLE1` — pick your own; anything printed in this public README must never be the real code).
-- Open the app once with it in the hash:
-  `https://marktran4.github.io/lucky-table/#k=YOUR-CODE`
-- Send Jenny the same link. Both phones now share one list.
-
-## 5. Seed the list (about 1 min + Jenny)
-
-Order matters: run the seed while the key is still **unrestricted**, then lock it.
-
-1. Build/confirm `seed.csv` (already has ~18 real Melbourne candidates; Jenny
-   reviews before seeding). Columns: `name, suburb, cuisine, price, mode, why`.
-   `mode` = `family` sets kid-friendly true, `date` sets it false.
-2. Run it (key and code as env vars so nothing secret is printed):
-
-   ```bash
-   LUCKY_PLACES_KEY="your-unrestricted-key" \
-   LUCKY_TABLE_CODE="YOUR-CODE" \
-   python3 ../seed.py            # add --dry-run first to preview matches
-   ```
-
-3. **Now apply the HTTP-referrer + API restriction** from step 2.4.
-4. Open the app, run the kid-friendly pass in-app (2 min), and take the first
-   real spin on a weekend.
-
-## 6. Deploy
-
-From `~/side-projects/lucky-table/`:
-
-```bash
-python3 deploy.py "Lucky Table v1"
-```
-
-Creates the `marktran4/lucky-table` repo (if needed), uploads `app/`, and enables
-GitHub Pages. First build can take a minute.
+- **Firebase rules** live in `../firebase/database.rules.json`. Publishing and checking them is in
+  `../firebase/README.md`. The project is shared with Dinner Wheel, so a bad edit breaks both.
+- **Google key** (`places-config.js`, template in `places-config.example.js`): restricted to **Places
+  API (New) and Maps JavaScript API**, and to the referrer `https://marktran4.github.io/*`.
+- **Daily quota caps** on Places API (New), one row per request type: `SearchNearby` 500, `GetPlace`
+  500, `AutocompletePlaces` 500, `GetPhotoMedia` 1,000, plus a $10/month budget alert. Google's own
+  defaults are effectively uncapped. Caps reset at midnight US Pacific; until then the rail,
+  discovery and add-search are dead, while the saved list, the draw and the wheel keep working.
+- **Table code**: any random string of 8+ letters, numbers or dashes, passed once in the link as
+  `https://marktran4.github.io/lucky-table/#k=YOUR-CODE`. It is the private room key: never commit
+  it or print the real one in this public README.
+- **Seeding a new list** (`../seed.py`, `--dry-run` first) needs a key without the referrer lock.
+  Columns in `seed.csv`: `name, suburb, cuisine, price, mode, why`. Lock the key again afterwards.
+- **Deploy** from `~/side-projects/lucky-table/`: `python3 deploy.py "message"`.
 
 ---
 
@@ -358,14 +264,15 @@ GitHub Pages. First build can take a minute.
   open-check when you open a *saved* place's result card and one for the Home answer, "Refresh details", the daily
   **Most popular nearby** pool (once per day per phone, then free from cache), one photo lookup
   per card shown (kept in memory for the session, `askPhoto`; one that fails is tried again on a
-  later repaint, at least 30 seconds on, three tries in all), a **Somewhere new** search per batch, and a dish-notes lookup the
+  later repaint, at least 30 seconds on, three tries in all), a **Somewhere new** search per batch, a cuisine page's Nearby search (once per cuisine per day), a photos-only lookup when a photo has expired, home-address search, and a dish-notes lookup the
   first time a place's result card is opened (cached for 30 days, deduped in flight).
   Drawing from the saved list and spinning the wheel still cost nothing — opening hours
   are stored and checked client-side.
 - The nearby search deliberately does **not** request `reviews`/`editorialSummary`: they
-  are Atmosphere-tier fields that would bill the whole 20-result call at the top rate to
-  show dish notes on the one or two places anyone opens. Those are fetched per place
+  would add cost to the whole 20-result call to
+  show dish notes on the one or two places anyone opens. (The call is already in the Atmosphere
+  tier for the two kids fields.) Notes are fetched per place
   instead. Don't add them back to that field mask.
-- Icons are generated by `../make_icons.py` (pure stdlib, plum plate + cutlery).
+- Icons are generated by `../make_icons.py` (pure stdlib, green plate + black cutlery).
 - Source of truth lives in `~/side-projects/lucky-table/`; the
   `marktran4/lucky-table` repo is the GitHub Pages deploy target.
