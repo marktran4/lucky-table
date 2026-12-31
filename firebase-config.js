@@ -2,7 +2,7 @@
  * Lucky Table sync config.
  *
  * Reuses the shared `dinner-wheel` Firebase project (same free-tier database,
- * different top-level node: luckytable/<table-code>). Zero new console setup.
+ * different top-level node: luckytable/<table-code>).
  *
  * This config is safe to publish — Firebase web configs are public by design.
  * Access is limited by the database rules plus the table code in the URL hash.
