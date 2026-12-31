@@ -22,11 +22,11 @@
   --bg:#0A0A0A; --card:#161616; --raised:#232323; --raised-hi:#2E2E2E;
   --ink:#FFFFFF; --muted:#A3A3A3;
   --acc:#1DB954; --acc-dk:#169C46; --acc-tint:#12321E;
-  --basil:#1DB954; --saffron:#F5A623; --denim:#5C9CE6; --rust:#D97A4E; --tomato:#FF5C4D;
-  --line:#2C2C2C; --shadow:none;
-  --basil-tint:#12321E; --saffron-tint:#3A2C10; --tomato-tint:#3A1712; --saffron-dk:#F5A623;
+  --saffron:#F5A623; --tomato:#FF5C4D;
+  --line:#2C2C2C;
+  --saffron-tint:#3A2C10; --tomato-tint:#3A1712;
   color-scheme:dark;   /* native checkboxes, date pickers and steppers */
-  --r-card:16px; --shadow-lift:0 10px 28px rgba(0,0,0,.5);
+  --shadow-lift:0 10px 28px rgba(0,0,0,.5);
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0; padding:0}
@@ -38,7 +38,7 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 /* touch-action:manipulation drops the double-tap-to-zoom wait, so a tap fires immediately
-   instead of feeling laggy. Tap highlight is killed globally (line 28), so every button
+   instead of feeling laggy. Tap highlight is killed globally, so every button
    that can be pressed needs its own :active state or it gives no feedback at all. */
 button{font-family:inherit; border:none; cursor:pointer; color:inherit; background:none; touch-action:manipulation}
 input,textarea,select{font-family:inherit; font-size:16px; color:var(--ink)}
@@ -100,17 +100,12 @@ body[data-tab="spin"] #view-spin, body[data-tab="list"] #view-list, body[data-ta
 h2{font-size:17px; font-weight:900; margin:16px 0 10px}
 h2 small{font-weight:700; color:var(--muted); font-size:12px}
 
-/* "Most popular" horizontal rail (idle home) */
-/* Card width is a deliberate peek ratio: at 244px roughly one and a half cards show on a
-   390px phone, so the rail always looks scrollable without a second card being so cropped
-   it reads as an accident. Wide enough that most restaurant names survive un-truncated. */
+/* Horizontal rail of nearby places. Card width is a deliberate peek ratio: about one and a
+   half cards show on a 390px phone, so the rail always looks scrollable. */
 /* ONE photo geometry across every browsing surface: 3:2, radius 16 on card-scale photos,
-   radius 12 on row thumbnails. It used to be four shapes for no reason -- rail 264x178
-   (r17), discovery results 12:5 (r14), option cards a fixed 170px tall (whatever ratio the
-   screen made of it), and the Places rows a 104 square (r12). Size still varies by context;
-   the SHAPE no longer does. The result/detail sheet banner is exempt on purpose: it is a
-   header crop behind text-and-buttons real estate, not a browsing tile, and 3:2 of a sheet's
-   width would push the actions below the fold. */
+   radius 12 on row thumbnails. Size varies by context; the shape does not. The result/detail
+   sheet banner is exempt on purpose: it is a header crop, and 3:2 of a sheet's width would push
+   the actions below the fold. */
 .rail{display:flex; gap:11px; overflow-x:auto; margin:0 -18px; padding:0 18px 6px; -webkit-overflow-scrolling:touch; scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .railcard{flex:0 0 264px; cursor:pointer}
@@ -126,9 +121,8 @@ h2 small{font-weight:700; color:var(--muted); font-size:12px}
 }
 .railmorebox .arr{width:34px; height:34px; border-radius:50%; background:var(--raised-hi); display:flex; align-items:center; justify-content:center; font-size:16px}
 .railmorebox .cnt{color:var(--muted); font-weight:700; font-size:12px}
-/* skeleton rail while the day's pool loads: holds the heading's ground so "Most popular
-   nearby" can't sit directly on Jenny's Picks and read as its label, and the home surface
-   doesn't reflow when the real cards land */
+/* skeleton rail while the day's pool loads: holds the heading's ground so the page doesn't
+   reflow when the real cards land */
 .railskel{pointer-events:none}
 .railskel .railname{height:14px; width:70%; border-radius:7px; background:var(--raised)}
 .railskel .railmeta{height:11px; width:45%; border-radius:6px; background:var(--raised); margin-top:7px}
@@ -154,7 +148,6 @@ h2 small{font-weight:700; color:var(--muted); font-size:12px}
   display:flex; align-items:center; justify-content:center;
 }
 .railsave:active{background:var(--acc); color:#0A0A0A; transform:scale(.9)}
-.railsave.saved{background:var(--acc); color:#0A0A0A}
 
 /* filter chip bar — each chip opens a bottom sheet (Uber Eats pattern) */
 .filterbar{display:flex; gap:9px; margin:12px -18px 4px; padding:0 18px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
@@ -295,7 +288,6 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
   font-size:20px; font-weight:900; border-radius:99px; padding:18px;
 }
 .findbtn:active{transform:translateY(1px); background:var(--acc-dk)}
-.findbtn:disabled{opacity:.45}
 .findbtn.none{background:var(--raised); color:var(--ink)}   /* still opens the page that says how to loosen the filters */
 /* The home tab's two entry points. Jenny's Picks has to out-weigh a full-bleed rail sitting
    directly above it, so it runs larger than the generic .findbtn used inside the funnel —
@@ -319,7 +311,7 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .optlabel{font-size:13px; font-weight:800; color:var(--muted); text-align:center; margin:10px 0}
 .optcard{
   background:var(--card); border:1px solid var(--line); border-radius:16px; margin:10px 0;
-  box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; align-items:stretch; cursor:pointer;
+  overflow:hidden; display:flex; flex-direction:column; align-items:stretch; cursor:pointer;
   animation:pop .35s cubic-bezier(.2,.7,.3,1.3) both;
 }
 .optcard:nth-child(2){animation-delay:.06s} .optcard:nth-child(3){animation-delay:.12s}
@@ -345,7 +337,7 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 /* every "a · b · c" meta row app-wide: the dot needs air on both sides or the row reads
    as one squashed token (the list cards shipped that way — Thai·$$·Fitzroy) */
 .sep{opacity:.5; margin:0 5px}
-.pricebadge{font-weight:900; color:var(--basil)}
+.pricebadge{font-weight:900; color:var(--acc)}
 .ratebadge{font-weight:800}
 .spindecide{
   display:block; width:100%; margin-top:12px; background:var(--card); color:var(--acc);
@@ -358,8 +350,7 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .stagelabel{font-size:13px; font-weight:800; color:var(--muted); text-align:center; margin:14px 0 10px}
 .surprisebtn{display:block; width:100%; margin-top:10px; background:var(--raised); color:var(--ink); font-size:16px; font-weight:900; border-radius:99px; padding:15px}
 .surprisebtn:active{transform:translateY(1px); background:var(--raised-hi)}
-/* Wave 11: the broad list is a stack of full-bleed photo cards, not a bordered table of
-   72px thumbnails. The photo is the thing being judged, so it gets the width. */
+/* the broad list: the photo is the thing being judged, so it gets the full width */
 .brlist{margin-top:8px; display:flex; flex-direction:column; gap:28px}
 .bcard{cursor:pointer; position:relative}
 .bphoto-wide{width:100%; aspect-ratio:3/2; border-radius:16px; overflow:hidden; background:var(--raised); position:relative}
@@ -373,14 +364,6 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .bcard .rate .cnt{color:var(--muted); font-weight:600}
 .bctick{width:26px; min-width:26px; height:26px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; color:#0A0A0A; font-weight:900; font-size:14px}
 .bcard.sel .bctick{background:var(--acc); border-color:var(--acc); animation:pop .15s cubic-bezier(.2,.7,.3,1.3) both}
-.brow{display:flex; align-items:center; gap:11px; padding:10px 13px; border-bottom:1px solid var(--line); cursor:pointer; transition:background .12s}
-.brow:last-child{border-bottom:none}
-.brow.sel{background:var(--acc-tint); box-shadow:inset 3px 0 0 var(--acc)}
-.brbody{flex:1; min-width:0}
-.brbody .name{font-weight:800; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.brbody .meta{font-size:12px; color:var(--muted); font-weight:700; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.brtick{width:24px; min-width:24px; height:24px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:14px}
-.brow.sel .brtick{background:var(--acc); border-color:var(--acc); animation:pop .15s cubic-bezier(.2,.7,.3,1.3) both}
 .pickspace{height:calc(84px + env(safe-area-inset-bottom)); pointer-events:none}
 .pickbar{position:sticky; bottom:calc(96px + env(safe-area-inset-bottom)); z-index:3; margin-top:20px; background:var(--card); border:1px solid var(--line); border-radius:99px; padding:7px; box-shadow:var(--shadow-lift)}
 /* The wrappers exist only so a tick can repaint the bar in place. As boxes they are exactly as
@@ -399,17 +382,17 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .skelrow.line{height:18px; width:55%; border-radius:9px}
 .skelrow.line.short{height:13px; width:32%; margin-bottom:28px}
 @keyframes shimmer{0%{background-position:100% 0} 100%{background-position:-100% 0}}
-@media (prefers-reduced-motion: reduce){ .skelrow{animation:none} .brow.sel .brtick{animation:none} }
+@media (prefers-reduced-motion: reduce){ .skelrow{animation:none} }
 .optcard.ncard{flex-direction:column; align-items:stretch; cursor:pointer}
 .ncard .ntop{display:flex; flex-direction:column; align-items:stretch}
 .newbadge{
   position:absolute; top:10px; left:10px; z-index:1;
   background:var(--acc); color:#0A0A0A; border-radius:7px; padding:3px 8px; font-weight:800; font-size:11px;
 }
-.tasteblock{margin:6px 0 12px; text-align:left; background:var(--basil-tint); border-radius:14px; padding:12px 14px}
-.tastelabel{font-size:11px; font-weight:800; letter-spacing:.5px; color:var(--basil); text-transform:uppercase; margin-bottom:8px}
+.tasteblock{margin:6px 0 12px; text-align:left; background:var(--acc-tint); border-radius:14px; padding:12px 14px}
+.tastelabel{font-size:11px; font-weight:800; letter-spacing:.5px; color:var(--acc); text-transform:uppercase; margin-bottom:8px}
 .dishrow{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px}
-.dishchip{background:var(--raised); color:var(--basil); border:1px solid #2E4A38; border-radius:99px; padding:4px 10px; font-weight:800; font-size:12.5px; text-transform:capitalize}
+.dishchip{background:var(--raised); color:var(--acc); border:1px solid #2E4A38; border-radius:99px; padding:4px 10px; font-weight:800; font-size:12.5px; text-transform:capitalize}
 .tastequote{font-size:13px; font-style:italic; color:var(--ink); line-height:1.45; margin:4px 0}
 .tastesum{font-size:13px; color:var(--ink); line-height:1.45}
 
@@ -434,7 +417,7 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .listbody .name{font-weight:800; font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .listbody .meta{font-size:12.5px; color:var(--muted); font-weight:700; margin-top:3px; line-height:1.5;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.kidbadge{background:var(--basil-tint); color:var(--basil); border-radius:7px; padding:2px 7px; font-weight:800; font-size:11px}
+.kidbadge{background:var(--acc-tint); color:var(--acc); border-radius:7px; padding:2px 7px; font-weight:800; font-size:11px}
 .blockedbadge{background:var(--tomato-tint); color:var(--tomato); border-radius:7px; padding:2px 7px; font-weight:800; font-size:11px}
 .listcard.blocked .photo{filter:brightness(.55) saturate(.45)}
 .listcard.blocked .listbody{opacity:.6}
@@ -467,7 +450,6 @@ a.findbtn{text-align:center; text-decoration:none; box-sizing:border-box}
 .prow .ltick.sel span{background:var(--acc); border-color:var(--acc)}
 .lpickhint{flex:1; text-align:center; font-size:15px; font-weight:800; color:var(--muted); padding:13px 16px}
 @media (prefers-reduced-motion: reduce){ .ltick.sel span{animation:none} }
-.byline{font-weight:800}   /* colour comes from the member record, inline */
 .listcount{font-size:12px; font-weight:800; color:var(--muted); text-align:center; margin:10px 0 8px}
 .listcount:empty{display:none}
 #listcards .relaxchip{margin-top:18px}
@@ -489,16 +471,14 @@ nav{
    backdrop stays warm, and translate is compositable so the slide never janks the feed.
    The nav's own height covers its inset. */
 body.chromeaway nav{transform:translateY(calc(100% + env(safe-area-inset-bottom)))}
-@media (prefers-reduced-motion: reduce){ nav{transition:none !important} }
+@media (prefers-reduced-motion: reduce){ nav{transition:none} }
 nav button{
   flex:1; max-width:160px; display:flex; flex-direction:column; align-items:center; gap:2px;
   font-size:11px; font-weight:800; color:var(--muted); border-radius:12px; padding:7px 0;
 }
-/* Hand-drawn tab icons, replacing the three stock emoji. One visual language: a plate that
-   is also the draw wheel, the saved list, the map -- and each carries a single "pip" that
-   lights up accent green on the active tab, so the set reads as one family and the active
-   state has a colour cue on top of the label and the raised pill. currentColor everywhere
-   else, so the existing muted/ink tab colouring keeps working untouched. */
+/* Tab icons. Each carries a single "pip" that lights up accent green on the active tab, so the
+   active state has a colour cue on top of the label and the raised pill. currentColor everywhere
+   else, so the muted/ink tab colouring applies. */
 nav button .ico{
   width:24px; height:24px; display:block;
   fill:none; stroke:currentColor; stroke-width:1.8;
@@ -532,12 +512,9 @@ body[data-tab="spin"] nav .t-spin, body[data-tab="list"] nav .t-list, body[data-
 .sheet:focus{outline:none}
 :focus-visible{outline:2px solid var(--acc); outline-offset:2px}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--acc); outline-offset:0}
-.sheet:focus-visible{outline:none}
-/* Pinned close control (the Uber pattern). The bottom Close/Cancel button still works,
-   but on a long sheet — detail, settings — it sits below the fold, so dismissing meant
-   scrolling first. This one stays put at the top of the scroll area, always one tap away.
-   The row is sticky rather than the button so the button can't be clipped by the
-   sheet's own overflow. */
+/* Pinned close control: stays at the top of the scroll area, always one tap away, because a
+   bottom button on a long sheet sits below the fold. The row is sticky rather than the button so
+   the button can't be clipped by the sheet's own overflow. */
 .sheetxrow{position:sticky; top:-10px; z-index:6; display:flex; justify-content:flex-end; margin:-10px 0 -34px; pointer-events:none}   /* takes no height: the title or photo shares its row */
 .sheetxrow ~ h3{padding:0 46px; min-height:28px}
 .sheetx{
@@ -560,7 +537,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--acc); outline-of
 .sheetbtns button{min-height:48px; transition:background .12s ease, opacity .12s ease, transform .06s ease}
 .sheetbtns button:active{transform:scale(.985)}
 .sheetbtns .primary{background:var(--acc); color:#0A0A0A; font-weight:900; font-size:16px; border-radius:99px; padding:14px}
-.sheetbtns .primary:active{background:var(--acc-hi, #17A548)}
+.sheetbtns .primary:active{background:#17A548}
 .sheetbtns .ghost{background:var(--raised); color:var(--ink); font-weight:900; font-size:15px; border-radius:99px; padding:13px}
 .sheetbtns .ghost:active{background:var(--raised-hi)}
 .sheetbtns .danger{background:var(--tomato-tint); color:var(--tomato); font-weight:900; font-size:15px; border-radius:99px; padding:13px}
@@ -579,18 +556,17 @@ textarea.txtinput{min-height:60px; resize:vertical}
 
 /* result sheet */
 .res-photo{width:100%; height:150px; border-radius:16px; overflow:hidden; background:var(--raised); position:relative; margin-bottom:10px}
-/* full-bleed to the sheet's top corners ONLY where the photo is the sheet's first element
-   (result + list-detail); the add-confirm card renders .res-photo mid-sheet below the search input */
 #d-close, #set-close, #new-cancel, #add-cancel, #v-cancel{display:none}   /* the X does this; it clicks these, so they stay in the page */
 #result-overlay .sheetxrow, #detail-sheet .sheetxrow{margin-bottom:-56px}   /* -34 and the photo's own -22: negative margins collapse, they don't add */
+/* full-bleed to the top corners where the photo heads the sheet (result, list detail); the add card shows it mid-sheet */
 #result-overlay .res-photo, #detail-sheet .res-photo{
   width:calc(100% + 44px); height:170px; border-radius:22px 22px 0 0; margin:-22px -22px 12px;
 }
-#res-name{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; padding:0 !important}   /* long names cap at 2 lines */
+#res-name{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; padding:0}   /* long names cap at 2 lines */
 .res-photo img{width:100%; height:100%; object-fit:cover; display:block}
 .res-photo .ph-emoji{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:56px}
 .openline{font-size:14px; font-weight:800; margin:6px 0 12px; border-radius:10px; padding:8px 12px; background:var(--raised); color:var(--muted)}
-.openline.open{background:var(--basil-tint); color:var(--basil)}
+.openline.open{background:var(--acc-tint); color:var(--acc)}
 .openline.shut{background:var(--tomato-tint); color:var(--tomato)}
 .actionrow{display:flex; gap:10px}
 .actbtn{
@@ -613,7 +589,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
 .confirmcard .field{margin:10px 0}
 .confirmcard label{display:block; font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:4px}
 .kidcheck{display:flex; align-items:center; gap:10px; text-align:left; background:var(--raised); border-radius:12px; padding:12px; margin:10px 0}
-.kidcheck input{width:22px; height:22px; accent-color:var(--basil)}
+.kidcheck input{width:22px; height:22px; accent-color:var(--acc)}
 .kidcheck .kc-text{font-weight:800; font-size:14px}
 .kidcheck .kc-cap{font-size:11px; color:var(--muted); font-weight:700}
 .spinner{width:20px; height:20px; border:3px solid var(--line); border-top-color:var(--acc); border-radius:50%; display:inline-block; animation:spin 1s linear infinite; vertical-align:middle}
@@ -664,7 +640,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
 
 /* ===== place detail sheet (phase 4) ===== */
 .d-head{display:flex; align-items:flex-start; gap:10px; text-align:left}
-.d-head h3{flex:1; margin:0; font-size:22px; font-weight:900; line-height:1.15}
+.d-head h3{flex:1; margin:0; line-height:1.15}
 .starbtn{
   flex:0 0 auto; font-size:26px; line-height:1; width:44px; height:44px; margin:-8px -8px -8px 0; padding:0; color:var(--muted);
   filter:grayscale(1); opacity:.75; transition:transform .12s ease;
@@ -681,7 +657,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
   font-size:14px; font-weight:800; border-radius:10px; padding:9px 12px;
   background:var(--raised); color:var(--muted); display:flex; align-items:center; gap:8px;
 }
-.d-hours .hline.open{background:var(--basil-tint); color:var(--basil)}
+.d-hours .hline.open{background:var(--acc-tint); color:var(--acc)}
 .d-hours .hline.shut{background:var(--tomato-tint); color:var(--tomato)}
 .d-hours .hline .caret{margin-left:auto; font-size:10px}
 .d-hours .week{display:none; margin:6px 2px 0; font-size:13px; font-weight:700; color:var(--muted)}
@@ -705,7 +681,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
 .visitrow .vtop{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800}
 .visitrow .vdate{color:var(--ink); white-space:nowrap}
 .visitrow .vstars{color:var(--saffron); letter-spacing:1px}
-.visitrow .vworth{white-space:nowrap; font-size:11px; font-weight:800; border-radius:7px; padding:2px 7px; background:var(--basil-tint); color:var(--basil)}
+.visitrow .vworth{white-space:nowrap; font-size:11px; font-weight:800; border-radius:7px; padding:2px 7px; background:var(--acc-tint); color:var(--acc)}
 .visitrow .vworth.no{background:var(--tomato-tint); color:var(--tomato)}
 .visitrow .vedit{margin:-10px -10px -10px auto; color:var(--muted); font-size:13px; font-weight:800; min-height:44px; min-width:44px; padding:0 10px}
 .visitrow .vnotes{font-size:13px; font-weight:700; color:var(--muted); margin-top:5px; line-height:1.4}
@@ -817,7 +793,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
     <div id="listpicks"></div>
     <div class="searchrow">
       <div class="searchwrap">
-        <svg class="sicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        <svg class="sicon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
         <input id="listsearch" type="search" autocomplete="off" autocorrect="off"
                autocapitalize="none" spellcheck="false" placeholder="Search" aria-label="Search places">
         <button id="searchclear" aria-label="Clear search">&#10005;</button>
@@ -847,14 +823,10 @@ textarea.txtinput{min-height:60px; resize:vertical}
 </main>
 
 <nav>
-  <!-- Home: a house whose door is the accent pip. The tab was "Dine out" (a steaming bowl)
-       until 2026-08-29, when Mark asked for a home button: this tab IS the home screen, so
-       it became one rather than gaining a duplicate fourth tab -- renamed, re-iconed, and
-       re-tapping it while already home resets any in-progress funnel or draw back to the
-       one answer (see the nav handler). The bowl's three dead predecessor drafts
-       (Mercedes star / stopwatch / pie chart) are recorded in git history at 758ee7e. -->
+  <!-- Home: a house whose door is the accent pip. Re-tapping it while already home resets any
+       in-progress funnel or draw back to the one answer (see the nav handler). -->
   <button class="t-spin" data-tab="spin">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 10.9 12 4.3l8 6.6"/>
       <path d="M5.9 12.4v7h12.2v-7"/>
       <rect class="pip" x="10.3" y="14.9" width="3.4" height="4.5" rx="1"/>
@@ -862,7 +834,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
   <!-- Places: a list, because that tab IS a searchable, sortable list -- the geography
        lives one tab over. A pin here would have described the wrong screen. -->
   <button class="t-list" data-tab="list">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M10.2 6.6h9M10.2 12h9M10.2 17.4h6"/>
       <circle class="pip" cx="5.7" cy="6.6" r="1.8"/>
       <circle class="bul" cx="5.7" cy="12" r="1.8"/>
@@ -870,7 +842,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
     </svg>Places</button>
   <!-- Map: a folded paper map, with the pip as the marker on the centre panel. -->
   <button class="t-map" data-tab="map">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M9 4.8 3.6 6.9v12.3L9 17.1l6 2.1 5.4-2.1V4.8L15 6.9Z"/>
       <path d="M9 4.8v12.3M15 6.9v12.3"/>
       <circle class="pip" cx="12" cy="11.4" r="2"/>
@@ -878,7 +850,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
   <!-- Add: in the bar, not floating. As a floating + it sat on top of Home's Not today and
        the last row of every list on a phone with a home indicator. No data-tab: it opens a sheet. -->
   <button class="t-add" id="fab" aria-label="Add a place">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
       <circle class="disc" cx="12" cy="12" r="9.6"/>
       <path d="M12 7.8v8.4M7.8 12h8.4"/>
     </svg>Add</button>
@@ -944,7 +916,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
   </div>
 </div>
 
-<!-- add overlay -->
+<!-- "What are you after?" sheet -->
 <div class="overlay" id="new-overlay">
   <div class="sheet">
     <h3>What are you after?</h3>
@@ -1011,14 +983,14 @@ textarea.txtinput{min-height:60px; resize:vertical}
 
 <!-- settings -->
 <div class="overlay" id="settings-overlay">
-  <div class="sheet" id="settings-sheet">
+  <div class="sheet">
     <h3>Settings</h3>
     <div id="settings-body"></div>
     <div class="sheetbtns"><button class="quiet" id="set-close">Close</button></div>
   </div>
 </div>
 
-<!-- log-a-visit sheet (replaces the old native confirm) -->
+<!-- log-a-visit sheet -->
 <div class="overlay" id="visit-overlay">
   <div class="sheet" id="visit-sheet">
     <h3 id="v-title">Log a visit</h3>
@@ -1034,7 +1006,7 @@ textarea.txtinput{min-height:60px; resize:vertical}
         <button data-star="3">&#11088;</button><button data-star="4">&#11088;</button>
         <button data-star="5">&#11088;</button>
       </div>
-      <button class="quiet" id="v-clearstars" style="font-size:13px; display:block; margin:0 auto; min-height:44px; padding:12px 18px">Clear rating</button>
+      <button id="v-clearstars" style="font-size:13px; display:block; margin:0 auto; min-height:44px; padding:12px 18px">Clear rating</button>
     </div>
     <div class="field" style="text-align:left">
       <label>Worth going back?</label>
@@ -1098,7 +1070,7 @@ var MEMBER_COLORS = ['#5C9CE6', '#1DB954', '#F5A623', '#B07CC6', '#FF5C4D', '#2A
 var LEGACY_COLOR = { mark:0, jenny:1 };        // keeps the two existing bylines exactly as they look today
 var WEDGE = ['#1DB954','#F5A623','#5C9CE6','#FF5C4D','#B07CC6','#2AA198'];
 var RECENT_MS = 14*24*60*60*1000;
-var MEL = { lat:-37.8136, lng:144.9631 };            // autocomplete bias FALLBACK, pre-home only
+var MEL = { lat:-37.8136, lng:144.9631 };            // fallback centre (search bias, map) until a home is set
 /* Meal windows (minutes from midnight). The dinner end used to be hardcoded at 7pm around
    one family's hard stop; it is settings/dinnerEndMin now, defaulting to the same 7pm. */
 var MEAL_WIN = { lunch:[11*60+30, 14*60], dinner:[17*60, 19*60] };
@@ -1113,7 +1085,7 @@ var MIN_RATING = 4.0;                                // hard floor for Google di
 /* One Nearby call returns at most 20, and the gates in nearbyFilter (already saved, outside
    the ring, under the 4.0 floor) routinely cut that to ~10 -- which is what a single-batch
    page actually looked like. A page of 30 therefore cannot come from one call. Cold discovery
-   keeps fetching until it has BROAD_MIN, or until it hits BROAD_MAX_PREFETCH.
+   keeps fetching until it has a full page (NEARBY_MAX), or until it hits BROAD_MAX_PREFETCH.
    That cap is the cost control: every batch is a billable Nearby call. */
 var NEARBY_MAX = 30;                                 // page size in the broad stage
 var BROAD_MAX_PREFETCH = 3;                          // hard ceiling on Nearby calls per cold open
@@ -1125,10 +1097,8 @@ var ROULETTE = [
   ['Burgers','hamburger_restaurant'], ['Seafood','seafood_restaurant'], ['Greek','greek_restaurant']
 ];
 /* Cuisines this TABLE never wants suggested — substring match, case-insensitive, stored in
-   settings/neverSuggest and editable in Settings. This used to be a hardcoded constant
-   (`BANNED_CUISINE`), which was fine as one household's preference and indefensible the
-   moment a second table existed: an invisible, ethnicity-correlated exclusion applied to
-   everyone. New tables start empty. */
+   settings/neverSuggest and editable in Settings. Per table, so nobody else gets an invisible
+   exclusion they didn't choose. New tables start empty. */
 function isBannedCuisine(cuisine){
   var n = String(cuisine||'').toLowerCase();
   if (!n) return false;
@@ -1271,12 +1241,10 @@ function tileMatch(label, p){
 }
 
 /* ==================== Google Places (New) client ==================== */
-/* Add-time only, plus one open-check per locked-in pick. Field masks per spec section 5. */
 var PLACES_BASE = 'https://places.googleapis.com/v1';
 function placesKey(){ return window.PLACES_API_KEY; }
-/* Bias autocomplete to where this TABLE actually is, not to Melbourne's CBD. Hardcoding MEL
-   meant a Sydney table typing "The Rocks" got Melbourne suggestions first; it survives only
-   as the fallback for the add flow before a home point exists. */
+/* Bias autocomplete to where this TABLE actually is: a Sydney table typing "The Rocks" must not
+   get Melbourne suggestions first. MEL is only the fallback before a home point exists. */
 function biasCenter(){
   var h = home();
   return h ? { latitude:h.lat, longitude:h.lng } : { latitude:MEL.lat, longitude:MEL.lng };
@@ -1329,19 +1297,16 @@ var Places = {
     var mask = 'places.id,places.displayName,places.formattedAddress,places.addressComponents,places.location,'
       + 'places.googleMapsUri,places.primaryTypeDisplayName,places.rating,places.userRatingCount,places.priceLevel,'
       + 'places.regularOpeningHours,places.nationalPhoneNumber,places.websiteUri,places.photos,places.goodForChildren,places.menuForChildren';
-    /* NO places.reviews / places.editorialSummary here. They are Atmosphere-tier fields and
-       lift the WHOLE call from Nearby Enterprise ($35/1k) to Enterprise+Atmosphere ($40/1k) —
-       on all 20 results, on every batch, to show dish notes on the one or two a person opens.
-       An older comment here claimed they rode the same tier at no extra cost; that was wrong
-       (checked against Google's pricing pages 2026-08-28). Notes are fetched per-result
-       instead, by fetchTasteNotes() -> Places.tasteCheck. */
+    /* NO places.reviews / places.editorialSummary here: they are only needed for the one or two
+       results a person opens, so notes are fetched per result by fetchTasteNotes(). The kids fields
+       above are Atmosphere-tier, so this call bills as Nearby Enterprise + Atmosphere. */
     return fetch(PLACES_BASE+'/places:searchNearby', {
       method:'POST',
       headers:{ 'Content-Type':'application/json', 'X-Goog-Api-Key':placesKey(), 'X-Goog-FieldMask':mask },
       body: JSON.stringify(body)
     }).then(chk).then(function(j){ return (j.places||[]).map(mapDetails); });
   },
-  tasteCheck: function(placeId){                     // lazy dish-notes fetch for saved picks
+  tasteCheck: function(placeId){                     // lazy dish-notes fetch
     return fetch(PLACES_BASE+'/places/'+encodeURIComponent(placeId), {
       headers:{ 'X-Goog-Api-Key':placesKey(), 'X-Goog-FieldMask':'editorialSummary,reviews' }
     }).then(chk).then(function(d){
@@ -1483,9 +1448,9 @@ function mapDetails(d){
 }
 
 /* ==================== table-scoped device storage ====================
-   Four device-local caches describe ONE table's data: the offline snapshot (lt-state), the
-   unacknowledged-write journal (lt-pending), the daily discovery pool (lt-poprail) and who
-   this phone is on that table (lt-user). They used to sit under fixed global keys, so
+   Several device-local caches describe ONE table's data: the offline snapshot, the journal of
+   unacknowledged writes, the discovery pools and who this phone is on that table (STORE_SCOPED
+   lists them; others go through lsSet). They used to sit under fixed global keys, so
    switching table code — long-press the title and paste another, or open a different invite
    link — left table A's queued writes in the journal for pendingFlush() to replay straight
    into table B's ref, and showed A's cached places under B until the first snapshot landed.
@@ -1538,6 +1503,7 @@ function scopeTouch(){
     localStorage.setItem(SCOPE_REG, JSON.stringify(reg));
   } catch(e){}
 }
+adoptLink();
 migrateScopedStorage();
 scopeTouch();
 
@@ -1612,7 +1578,7 @@ function activeSort(){
 var draw = { active:false, options:[], sel:{}, pick:null };
 /* Our Picks puts a batch on the board to tick from (pick, then spin), not 3 to choose between */
 var OPTIONS_SHOWN = 12;
-/* discovery session — the suggest funnel. stage 'broad' (up to 15 rows) -> 'final' (3 cards -> wheel) */
+/* discovery session — the suggest funnel. stage 'broad' (up to NEARBY_MAX rows) -> 'final' (3 cards -> wheel) */
 var nearby = { active:false, loading:false, error:false, stage:'broad', wide:false,
   raw:[], pool:[], broad:[], cands:[], selected:{}, final:[], shown:{}, seen:{}, batch:0, sig:null,
   fetchedAt:0, cuisineOverride:null };
@@ -1682,7 +1648,7 @@ function placesArr(){
 }
 function place(id){ return placesObj()[id] || null; }
 
-/* ==================== visits + pool state (phase 4) ====================
+/* ==================== visits + pool state ====================
    `visits` is a keyed map, not an array: RTDB turns arrays into index-keyed objects and
    path-patch writes against them are a foot-gun. Always sort by `at`, never by key.
 
@@ -1698,7 +1664,7 @@ function place(id){ return placesObj()[id] || null; }
    visit and got this wrong in exactly that case.
 
    There are no denormalised mirrors. `lastVisitAt`/`lastWorth` are computed at read time
-   (25 places, trivial), which also removes a real concurrency hazard: two phones adding
+   (a few hundred places, trivial), which also removes a real concurrency hazard: two phones adding
    different visits can't race to write a mirror describing the older one. `poolState` is a
    single scalar where last-write-wins is genuinely correct — both phones logging a visit
    both want 'been'.
@@ -1935,7 +1901,7 @@ function pendingOntoLive(saved){
   q.forEach(function(e){ if (e && e.p && Date.now() - (e.t||0) <= PENDING_MAX_AGE) applyLocalPatch(e.p); });
 }
 
-/* ==================== sync state (phase 4) ====================
+/* ==================== sync state ====================
    `connected` comes from Firebase's own .info/connected, not navigator.onLine — the latter
    lies through captive portals and VPNs. `lastAckAt` is set from the write ACK, never from
    the value listener: local writes echo back optimistically long before the server has
@@ -1975,9 +1941,8 @@ Store.patch = function(obj){
 };
 
 /* Idempotent. Safe to call from the online event, the Settings button, or app foreground.
-   Covers the case boot() cannot: the app opened with no connection, the Firebase CDN
-   scripts never loaded, initLocal() ran, and so no .info/connected listener exists to
-   notice the network coming back. Without this, recovery needs a manual reload. */
+   Covers a phone that opened with no connection: the Firebase CDN scripts never loaded, so no
+   .info/connected listener exists to notice the network coming back. */
 function retryCloudInit(quiet){
   if (!window.FIREBASE_CONFIG) return Promise.resolve();
   if (Store.mode === 'cloud' && Store.ref){       // already live — just re-drain the journal
@@ -2069,10 +2034,12 @@ function tableNotReady(){
   return true;
 }
 
-function tableKey(){
+function tableKey(){ return localStorage.getItem('lt-key') || ''; }
+/* Take the table from the link, once, as the page loads. A link opened later asks first
+   (hashchange), so nothing else may read the code from the address. */
+function adoptLink(){
   var m = (location.hash||'').match(/k=([A-Za-z0-9_-]{8,})/);
-  if (m){ localStorage.setItem('lt-key', m[1]); }
-  return localStorage.getItem('lt-key') || '';
+  if (m) localStorage.setItem('lt-key', m[1]);
 }
 
 function seedState(){ return { settings:{ nearKm:DEFAULT_NEAR, midKm:DEFAULT_MID, schema:SCHEMA }, places:{} }; }
@@ -2125,9 +2092,8 @@ var FB_CDN = 'https://www.gstatic.com/firebasejs/10.14.1/';
    this app, and quotas plus monitoring catch abuse. Real per-table authorization needs
    membership-based rules, which is Phase C.
 
-   FAILING HERE IS NOT FATAL, on purpose. The rollout order has to be: ship a client that
-   TRIES to authenticate, confirm both phones do, and only then tighten the rules. Tighten
-   first and every un-updated phone stops syncing. So a sign-in failure logs and continues. */
+   A sign-in failure logs and continues, on purpose: the rules then refuse the read, and the
+   app stays on the phone's saved copy and keeps trying. */
 function signInAnon(){
   if (!firebase.auth) return Promise.resolve();
   if (firebase.auth().currentUser) return Promise.resolve();
@@ -2179,12 +2145,12 @@ function initCloud(key){
             Store.waiting = false; pendingFlushed = false; Sync.blocked = null;
           }
           Store.opening = false;
-          /* under the key this listener is for: an invite link for another table changes tableKey() */
+          /* under the key this listener is for, whatever table the phone has moved to since */
           try { localStorage.setItem(scopeKey('lt-state', key), JSON.stringify(state)); } catch(e){}
           syncBanner();
           res();
           render();
-          /* this snapshot just replaced everything typed offline — put it back */
+          /* send what was typed offline to the server */
           setTimeout(pendingFlush, 0);
           setTimeout(migrateSchema, 0);        // after the flush, so it sees restored offline writes
         }, function(err){
@@ -2241,10 +2207,8 @@ function haversine(a, b){
   var h = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(la1)*Math.cos(la2)*Math.sin(dLng/2)*Math.sin(dLng/2);
   return 2*R*Math.asin(Math.min(1, Math.sqrt(h)));
 }
-/* Card labels (Wave 11). Distance is shown rather than a drive-time guess: one decimal under
-   10km, whole km beyond, because the x2.2 straight-line fudge does not deserve false precision
-   at range. Review count is parenthesised and thousands-separated, Uber-style; a count of zero
-   renders nothing at all, since "(0)" reads worse than silence. */
+/* Review count is parenthesised and thousands-separated; a count of zero renders nothing at all,
+   since "(0)" reads worse than silence. */
 /* Google's catch-all type says nothing on a card; the editable field still shows it */
 function kindOf(x){ return /^restaurant$/i.test(x.cuisine || '') ? '' : (x.cuisine || ''); }
 /* "499 min" is not how anyone says a long drive */
@@ -2271,14 +2235,7 @@ function driveMins(p){
 }
 function monthsOnList(p){
   if (!p.addedAt) return null;
-  var m = Math.floor((Date.now()-p.addedAt)/(30*24*60*60*1000));
-  return m;
-}
-function ageCaption(p){
-  var m = monthsOnList(p);
-  if (m == null) return '';
-  if (m < 1) return 'added recently';
-  return 'on the list ' + m + (m === 1 ? ' month' : ' months');
+  return Math.floor((Date.now()-p.addedAt)/(30*24*60*60*1000));
 }
 
 /* opening-hours math against stored periods (Google day: 0=Sun..6=Sat, matches JS getDay) */
@@ -2288,7 +2245,10 @@ function isOpenAt(p, day, mins){
   for (var i=0;i<periods.length;i++){
     var per = periods[i], o = per.open, c = per.close;
     if (!o) continue;
-    if (!c){ if (o.day === day) return true; continue; }   // open with no close = open all that day
+    if (!c){                                         // open with no close = open all that day...
+      if (o.day === day || (periods.length === 1 && o.day === 0 && !o.hour && !o.minute)) return true;   // ...or, from Sunday 00:00, 24/7
+      continue;
+    }
     var oMin = o.hour*60 + (o.minute||0), cMin = c.hour*60 + (c.minute||0);
     if (c.day === o.day){
       if (o.day === day && mins >= oMin && mins < cMin) return true;
@@ -2314,7 +2274,7 @@ var toastTimer = null;
    where it is invisible to the eye and still perfectly readable to a screen reader — and to
    anything else inspecting the page, which is how a long-gone "Joining…" was mistaken for a
    hung network call during a smoke test. Clear the text and hide it from the a11y tree when
-   it goes. (Wave 6 adds the aria-live announcement for when it arrives.) */
+   it goes. */
 function toast(msg){
   var t = document.getElementById('toast');
   t.textContent = msg;
@@ -2362,31 +2322,16 @@ function photoHtml(p, cls){
 }
 
 /* ==================== photos that keep working ====================
-   A saved place used to store ONLY `photoUri` -- the signed URL Google returns from
-   /media?skipHttpRedirect=true. That URL is time-limited. When it lapsed the card fell back
-   to the cuisine emoji and there was no way back except the per-place "Refresh from Google"
-   in the detail sheet, which spends a whole Details call to repair one card. On a list that
-   has been running for months that is most of the list showing emoji instead of a photo --
-   which is exactly what it looked like.
+   Neither thing Google gives us lasts: `photoUri` is a signed URL that expires, and `photoName`
+   expires too ("Don't cache photo names"). An expired name answers 400 "The photo resource in the
+   request is invalid". So a lapsed photo is repaired by re-resolving its name, and a rejected or
+   missing name falls through to a fresh lookup that asks for the `photos` field ONLY
+   (Places.photoRef), far cheaper than the full Details mask.
 
-   The fix is to also persist `photoName`, the STABLE resource id Google gives alongside it
-   ("places/<id>/photos/<ref>"). Re-resolving that is a cheap Photo call rather than a
-   Details call, so a lapsed photo can heal itself. Every new save carries it, and
-   refreshDetail now writes it too.
-
-   Places saved BEFORE this have no photoName, so they need one Details call each to learn
-   it. That is the expensive path, so it is rationed the same way loadPopPhotos rations
-   photos: only for cards actually on screen, at most one attempt per place per session, and
-   no more than PHOTO_DETAILS_MAX per session while browsing. Settings has an explicit
-   "Fetch missing photos" button that lifts the cap, because a bill the user asked for is a
-   different thing from one the app decided to run up on its own. */
-/* 2026-12-02: photoName is NOT stable either. Google expires photo resource names as well
-   as the signed URLs ("Don't cache photo names"); by December every stored name answered
-   400 "The photo resource in the request is invalid", resolvePhoto swallowed it, nothing
-   was written, and all 310 places showed the emoji. A rejected name now falls through to a
-   fresh lookup. That lookup asks for the `photos` field ONLY (Places.photoRef), which is a
-   far cheaper call than the full Details mask, so the session cap is set for repairs, not
-   for a Details bill. */
+   Repairs are rationed: only cards on screen, one attempt per place per session, and no more than
+   PHOTO_DETAILS_MAX lookups per session while browsing. Settings has an explicit "Fetch missing
+   photos" button that lifts the cap, because a bill the user asked for is a different thing from
+   one the app ran up on its own. */
 var PHOTO_DETAILS_MAX = 40;     // fresh-name lookups per session for photo repair, while browsing
 var photoTried = {};            // place id -> attempted this session (also the anti-loop guard)
 var photoDead = {};             // place id -> its stored photoUri failed to load this session
@@ -2592,14 +2537,10 @@ function sample(arr, n){
 }
 
 /* ==================== draw log + weighting ====================
-   A uniform sample of 3 from a pool of ~15 shows you the same faces constantly: roughly
-   half of all draws share a card with the one before it, and the only thing sitting out
-   was the single last LOCKED-IN pick. Meanwhile `skips` had been counted on every
-   "Show 3 others" since day one and never read by anything.
-
-   So: remember the last DRAW_LOG_KEEP option-sets ON THE TABLE (both phones should agree
-   about what has just been offered), and bias the draw away from what was recently shown
-   and repeatedly skipped, and towards places that have been waiting.
+    A uniform sample from a small pool shows the same faces constantly. So: remember the last
+    DRAW_LOG_KEEP option-sets ON THE TABLE (both phones should agree about what has just been
+    offered), and bias the draw away from what was recently shown and towards places that have
+    been waiting.
 
    Weights are soft on purpose. Nothing is ever excluded — a favourite you keep skipping
    should get rarer, never impossible, or the list quietly shrinks to the places you happen
@@ -2711,7 +2652,7 @@ function markSeen(ids){
 }
 
 /* ==================== discovery: the suggest funnel ==================== */
-/* broad (up to 15 rows) -> final 3 (cards) -> wheel -> winner. Winner is saved, losers are not. */
+/* broad (up to NEARBY_MAX rows) -> final 3 (cards) -> wheel -> winner. Nothing is saved unless you tap Save or We went. */
 var DISH_DICT = ['dumplings','dumpling','pho','ramen','pad thai','pad see ew','banh mi','pizza','pasta','carbonara','gnocchi','risotto','lasagne','parma','parmigiana','souvlaki','gyros','brisket','ribs','wings','laksa','karaage','katsu','sushi','sashimi','nigiri','tempura','bibimbap','bulgogi','tacos','burrito','quesadilla','nachos','burger','cheeseburger','fries','curry','butter chicken','biryani','naan','samosa','tikka','banh xeo','spring rolls','spring roll','dim sum','wonton','noodles','noodle','fried rice','peking duck','pork belly','oysters','prawns','calamari','fish and chips','paella','gelato','tiramisu','cannoli','falafel','hummus','shawarma','kebab','bao','gyoza','okonomiyaki','udon','soba','massaman','green curry','red curry','tom yum','satay','rendang','nasi goreng'];
 
 /* Discovery takes its constraints from the guided flow's answers, NEVER from the filter
@@ -2726,24 +2667,19 @@ function nearbyRadiusM(){
   var base = d === 'near' ? nearKm()*1000 : d === 'mid' ? midKm()*1000 : ANY_RADIUS_M;
   return nearby.wide ? base*2 : base;            // "Search wider" doubles the ring, session-local (never touches the saved dist pref)
 }
-/* Two entry points, two jobs. Jenny's Picks draws from the list you've built; Somewhere
-   new asks Google. Jenny's Picks is the main feature, so it is unconditionally the big
-   accent button and sits on top — including when there's no Places key and the discovery
-   button isn't rendered at all. */
+/* The picks button draws from the list you've built; it sits at the top of the Places tab. */
 function picksBtnHtml(){
   var n = poolCount();
   return '<button class="findbtn homebtn'+(n ? '' : ' none')+'" id="findbtn">'+esc(picksLabel())
     + '<span class="btnsub">'+n+' place'+(n===1?'':'s')+' in the running</span></button>';
 }
-/* Tapping this opens the guided flow — it never fires a search on tap, so the subtitle
-   says so up front. The old "Spin a cuisine" button is gone; the wheel now lives inside
-   the flow's cuisine step as "Surprise me". */
+/* Tapping this opens the guided flow — it never fires a search on tap, so the subtitle says so. */
 function somewhereNewBtnHtml(){
   if (!placesKeyReady()) return '';
   return '<button class="surprisebtn homebtn" id="surprisebtn">Somewhere new'
     + '<span class="btnsub">Answer four quick questions</span></button>';
 }
-/* idle-home rail: crowd-pleasers NEARBY you haven't saved yet — a discovery suggestion, not the
+/* popular rail: crowd-pleasers NEARBY you haven't saved yet — a discovery suggestion, not the
    saved list. Google popularity search (4.5★+, 300+ reviews), franchises + ruled-out cuisines +
    already-saved places stripped out.
 
@@ -2751,7 +2687,7 @@ function somewhereNewBtnHtml(){
    localStorage by date + home point, then ordered by a date-seeded shuffle. So it's stable all day
    (same 6 whether you reopen once or ten times, and the same on both phones), and rotates to a
    different set tomorrow. Same-day reopens make ZERO Google calls (pool + photo URLs come from
-   cache) — cheaper than the old fetch-on-every-open.
+   cache).
 
    Show RAIL_FIRST cards, then up to RAIL_MAX_CLICKS taps of "Show more", each revealing RAIL_STEP
    more from the day's pool. POOL_TARGET is sized to cover all reveals so Show more never needs a
@@ -2883,7 +2819,7 @@ function loadPopularRail(){                            // idle-render hook: toda
   if (popRail.day === today && popRail.homeKey === hk && popRail.recs.length){ loadPopPhotos(); return; }  // in memory already
   if (!railShouldWalk()) return;
   var cached = popCacheRead();
-  if (cached){                                        // today's pool built earlier (this or the other phone) — no API calls
+  if (cached){                                        // today's pool built earlier on this phone — no API calls
     popRail.recs = cached; popRail.day = today; popRail.homeKey = hk; popRail.batch = 99; popRail.dry = 99;
     loadPopPhotos(); rerenderIdleRail(); return;
   }
@@ -2908,9 +2844,8 @@ function loadPopPhotos(){                              // only pay for photos ac
   });
 }
 /* ==================== cuisine pages (tile -> its own page) ====================
-   Tapping a cuisine tile now opens a PAGE for that cuisine (Mark, 2026-08-30) instead of
-   filtering the carousels in place: your saved matches, then a range of nearby options
-   from Google, then the door into the full discovery funnel.
+   Tapping a cuisine tile opens a PAGE for that cuisine: your saved matches, then a range of
+   nearby options from Google, then the door into the full discovery funnel.
 
    Cost model is the rail's, deliberately: the Google section is ONE Nearby call per
    cuisine per day, cached in localStorage by day + home point + table (lt-tilepool), so
@@ -3003,7 +2938,6 @@ function tilePoolRec(label, placeId){
 function tileNote(what){
   return '<div class="railnone">No ' + esc(String(tile).toLowerCase()) + ' ' + what + '.</div>';
 }
-
 
 /* ==================== Home: one answer ====================
    Home names ONE saved place that works for the next meal, plus two backups (Mark,
@@ -3160,7 +3094,7 @@ function pickedHtml(pk, now){
   fillPhotos([p]);
   return '<h2 class="anshead">You&rsquo;re going here' + (pk.slot ? ' <small>' + esc(pk.slot) + ' ' + (today ? 'today' : localDayOf(new Date(pk.until)) - localDayOf(now) === 1 ? 'tomorrow' : 'coming up') + '</small>' : '') + '</h2>'
     + answerCard(p, [dm != null ? driveText(dm) + ' drive' : '', till ? 'Open till ' + till : ''].filter(Boolean))
-    + '<a class="findbtn ansgo" target="_blank" rel="noopener" href="' + esc(directionsUrl(p)) + '">Directions</a>'
+    + '<a class="findbtn" target="_blank" rel="noopener" href="' + esc(directionsUrl(p)) + '">Directions</a>'
     + '<div class="ansrow"><button class="surprisebtn slim" id="answent">We went</button>'
     + '<button class="surprisebtn slim" id="anschange">Change</button></div>';
 }
@@ -3188,7 +3122,7 @@ function answerHtml(now){
     : (till ? 'Open till ' + till : 'Open') + (liveHours[p.id] ? ', checked today' : ' by their usual hours'));
   html += answerCard(p, lines) + '<div class="ansrow">'
     + (a.slot.d === 0
-        ? '<a class="findbtn slim ansgo" id="ansgo" target="_blank" rel="noopener" href="' + esc(directionsUrl(p)) + '">Go</a>'
+        ? '<a class="findbtn slim" id="ansgo" target="_blank" rel="noopener" href="' + esc(directionsUrl(p)) + '">Go</a>'
         : '<button class="findbtn slim" id="ansgo">We&rsquo;ll go here</button>')
     + '<button class="surprisebtn slim" id="ansskip">' + (a.slot.d === 0 ? 'Not today' : 'Not this time') + '</button></div>';
   if (a.backups.length){
@@ -3343,11 +3277,8 @@ function nearbyReset(){
   nearby.active = false; nearby.loading = false; nearby.error = false; nearby.stage = 'broad';
   nearby.raw = []; nearby.broad = []; nearby.selected = {}; nearby.final = []; nearby.shown = {};
 }
-/* Google's searchNearby maxes out at 20 results with NO pagination, so a fixed
-   center + rank always returns the same ~20. To keep suggesting genuinely NEW
-   places we vary each batch — alternate POPULARITY/DISTANCE ranking, jitter the
-   search centre around home, and widen the ring on later batches — accumulate
-   the unique finds into nearby.pool, and only ever show places not yet seen. */
+/* Google's searchNearby maxes out at 20 results with NO pagination, so each batch is varied
+   (see nearbyRank and the notes below) and the unique finds accumulate in nearby.pool. */
 function discoverySig(){
   var h = home(), a = discA();
   return JSON.stringify([h && h.lat, h && h.lng, nearby.cuisineOverride, nearby.wide, a.dist,
@@ -3564,7 +3495,6 @@ function buildDiscoveryRec(rec){
   Object.keys(base).forEach(function(k){ if (base[k] === undefined) delete base[k]; });
   return base;
 }
-/* the cuisine roulette now lives inside the guided flow — see flowSpinCuisine() */
 /* "what people say" — honest: mined from the up-to-5 reviews + editorial summary, never fabricated dish data */
 /* precompiled word-boundary matchers so 'pho' doesn't match "photo"/"phone" */
 var DISH_RE = DISH_DICT.map(function(t){ return [t, new RegExp('\\b'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b')]; });
@@ -3677,9 +3607,7 @@ function renderBroad(host){
   }
   /* Show more extends the list; it sits with the list, not in the sticky bar. */
   if (moreBroadAvailable()) html += '<button class="showmore" id="nmorebroad">Show more</button>';
-  /* One sticky row, one primary action, and an X. The old bar stacked a count line, two
-     full-width buttons and a two-button quiet row over the content — four controls competing
-     with the thing you were trying to look at. */
+  /* One sticky row, one primary action, and an X. */
   /* Dead space the sticky bar can rest over. Without it the bar pins 96px above the viewport
      bottom and sits on top of a card -- permanently, on a list short enough not to scroll.
      The spacer gives the bar somewhere to be that is not content. */
@@ -3745,11 +3673,8 @@ function render(){
 
 function mealVerb(){ return meal === 'lunch' ? 'lunch' : 'dinner'; }
 
-/* The chip bar used to live at the top of the home screen, collapsing to one affordance
-   below CHIPS_MIN_POOL places. The cuisine tile row owns that space now, so the chips are
-   collapsed by DEFAULT at every list size and open only on request (or when a filter is
-   already on, which must always be able to explain thin results). The pool threshold is
-   gone with them; `chipsExpanded` is now the whole story. */
+/* The chips are collapsed by DEFAULT at every list size and open only on request, or when a
+   filter is already on, which must always be able to explain thin results. */
 var chipsExpanded = false;                 // session-only: asked to see them, keep them
 function rawPoolSize(){
   return placesArr().filter(function(p){ return !isBeen(p) && !p.blocked && !isExcludedPlace(p); }).length;
@@ -4008,7 +3933,7 @@ function renderFlow(){
        onto a Google primary type, so every pick actually narrows the search server-side */
     html = '<div class="fs-pills">'
       + ROULETTE.map(function(c){ return flPill('cuisine', c[0], cuisineEmoji(c[0])+' '+esc(c[0]), !!d.cuisines[c[0]]); }).join('')
-      + '<button class="fs-pill dice'+(d.cuisineOverride?' on':'')+'" id="flow-dice">\u{1F3B2} '
+      + '<button class="fs-pill'+(d.cuisineOverride?' on':'')+'" id="flow-dice">\u{1F3B2} '
       +   (d.cuisineOverride ? esc(rouletteLabel(d.cuisineOverride)) : 'Surprise me')
       + '</button></div>'
       + '<div class="flownote">Pick as many as you like, or none, for anything.</div>';
@@ -4039,9 +3964,8 @@ function renderFlow(){
   document.getElementById('flow-next').textContent = last ? 'Find places' : 'Next';
   document.getElementById('flow-skip').textContent = last ? 'Skip and search' : 'Skip';
 }
-/* the cuisine roulette survives the button being deleted — it just fills in this step's
-   answer now instead of firing a search. The flow sheet steps aside for the wheel (both
-   are bottom sheets) and comes back with the result already selected. */
+/* Fills in the cuisine step's answer from a wheel. The flow sheet steps aside for the wheel
+   (both are bottom sheets) and comes back with the result already selected. */
 function flowSpinCuisine(){
   var entries = sample(ROULETTE, 6).map(function(c){ return { label:c[0], emoji:cuisineEmoji(c[0]), value:c }; });
   document.getElementById('wheel-h3').textContent = 'What are we feeling?';
@@ -4084,8 +4008,7 @@ function answerIsSet(a, key){
 function answerSummary(a){
   return FLOW_STEPS.map(function(s){ return answerLabel(a, s.key); }).join(' · ');
 }
-/* Commit the answers, then hand off to the SAME discovery search the old buttons called —
-   batch rotation, seen-set variety and the 15-row list are all untouched. */
+/* Commit the answers, then hand off to the discovery search. */
 function startFlowSearch(){
   discAns = cloneAnswers(flow.draft);
   saveLastAnswers(discAns);
@@ -4136,19 +4059,12 @@ function relaxAnswer(key){
 }
 
 /* ==================== cold start: build mode ====================
-   The core loop needs something to pick BETWEEN, so a brand-new table cannot experience the
-   product at all — the primary button reads "0 places in the running" and the empty state
-   hands the work straight back ("Add a couple of places"). Build mode turns the first visit
-   into the thing the app is already good at: browsing crowd-pleasers nearby and tapping save.
+   The draw needs something to pick BETWEEN, so a brand-new table cannot experience the product
+   at all. Build mode turns the first visit into browsing crowd-pleasers nearby and tapping save.
 
-   ONE threshold, used by the copy, the progress bar and the unlock alike. An earlier draft
-   said "save 5" and unlocked at 3, which is two numbers on one screen.
-
-   Was 5, now 3 (Mark, 2026-08-29): the gate itself read as the limiting thing in real use,
-   which outweighs the argument for 5. That argument still holds and is the known cost —
-   at exactly 3 saved places `weightedSample(pool, 3)` returns all three every spin, so the
-   wheel is decorative until the 4th save. Deliberate: getting to the loop sooner beats a
-   better-shuffled first draw. Change this one constant to move it; nothing hardcodes the
+   ONE threshold, used by the copy, the progress bar and the unlock alike. Deliberately low:
+   getting to the loop sooner beats a better-shuffled first draw, even though a table with so few
+   places sees all of them every time. Change this one constant to move it; nothing hardcodes the
    number. */
 var BUILD_TARGET = 3;
 function buildModeActive(){
@@ -4474,15 +4390,11 @@ function listFiltered(){ return computePool({ ignoreTile:true }); }
 
 function renderList(){
   if (!state) return;
-  /* The picks button, at the top of the tab that holds the list it draws from. It is a
-     saved-list action, so it belongs with the saved list -- and the Dine out tab is a
-     browse surface now, not a stack of buttons. Tapping it hands off to the Dine out tab,
-     because that is where the option cards and the wheel live; the draw itself is
-     untouched. */
-  /* Gated on rawPoolSize, not poolCount: a filter or a cuisine tile can legitimately take
-     the running count to zero, and the button's own subtitle says so. Hiding it there would
-     take away the control that explains the emptiness. With genuinely nothing saved there is
-     no draw to offer, and the Dine out tab is in build mode anyway. */
+  /* The picks button, at the top of the tab that holds the list it draws from. Tapping it goes
+     to Home, because that is where the option cards and the wheel live.
+     Gated on rawPoolSize, not poolCount: a filter or a cuisine tile can legitimately take the
+     running count to zero, and the button's own subtitle says so. Hiding it there would take
+     away the control that explains the emptiness. */
   document.getElementById('listpicks').innerHTML = rawPoolSize() ? picksBtnHtml() : '';
   var seg = document.querySelector('#listseg button.on');
   var which = seg ? seg.dataset.seg : 'try';
@@ -4545,7 +4457,7 @@ function renderList(){
       ? '<button class="ltick'+(sel?' sel':'')+'" data-ltick="'+p.id+'" role="checkbox" aria-checked="'+(sel?'true':'false')+'"'
         + ' aria-label="Pick '+esc(p.name)+' for the wheel"><span>'+(sel?'✓':'')+'</span></button>'
       : '';
-    return '<div class="swipewrap" data-id="'+p.id+'">'
+    return '<div class="swipewrap">'
       + '<div class="swipebg" aria-hidden="true">Remove</div>'
       + '<div class="listcard prow'+(which==='been'?' been':'')+(p.blocked?' blocked':'')+(tick?' haspick':'')+(sel&&tick?' lsel':'')+'" data-id="'+p.id+'"'
       +   ' role="button" tabindex="0" aria-label="'+esc(p.name)+'">'
@@ -4620,7 +4532,6 @@ function spinWheel(entries, onPick){
     onPick(entries[pick].value);
   }
 }
-/* wheel callers */
 function spinSavedWheel(){
   var entries = pickedOptions().map(function(id){
     var p = place(id); return { label:p.name, emoji:cuisineEmoji(p.cuisine), value:{ src:'saved', id:id } };
@@ -4664,8 +4575,7 @@ function openResult(ctx){
   if (p.rating) meta.push('★ '+p.rating+' '+ratingCountLabel(p.ratingCount));
   document.getElementById('res-meta').textContent = meta.map(function(m){ return m.replace(/ /g, '\u00a0'); }).join(' · ');   // break between facts, never inside one
 
-  /* No choose step any more (wave 18): straight to Directions / Call / Mark visited. A
-     discovery place that isn't on the list yet gets Save to your list. */
+  /* a discovery place that isn't on the list yet gets Save to your list */
   document.getElementById('res-actions').style.display = '';
   document.getElementById('res-save').style.display =
     (ctx.src === 'nearby' && !ctx.savedId && !savedIdForPlaceId(p.placeId)) ? '' : 'none';
@@ -4700,7 +4610,7 @@ function savedIdForPlaceId(placeId){
   return m ? m.id : null;
 }
 /* THE RACE: a nearby rec is a plain in-memory object, and saveResultPlace() reads it synchronously
-   when it builds the record to save. If the taste fetch lands after the user has locked in,
+   when it builds the record to save. If the taste fetch lands after the user has saved it,
    mutating the rec changes nothing that was stored. So always look the place up by placeId
    at resolve time and patch it if it exists by then — whether it was saved a second ago or
    a year ago. */
@@ -4711,8 +4621,7 @@ function persistTasteNotes(placeId, notes){
   return true;
 }
 function renderTaste(ctx, p){
-  /* Nearby recs no longer arrive with reviews attached (see the nearby field mask), so a
-     rec carries notes only once they have been fetched and cached onto it. */
+  /* a nearby rec carries notes only once they have been fetched and cached onto it */
   var cached = p.tasteNotes || null;
   paintTaste(cached);
   if (!placesKeyReady() || !p.placeId) return;
@@ -4801,7 +4710,6 @@ function nextCloseText(coh){
   } catch(e){ return ''; }
 }
 
-/* Lock it in was retired in wave 18; its three jobs now live here. */
 /* the 14-day sit-out drawPool reads (RECENT_MS) */
 function rememberPick(key, extra){
   Store.patch({ 'lastPick': Object.assign({ placeKey:key, at:Date.now() }, extra) });
@@ -4811,7 +4719,7 @@ function directionsUrl(p){
     ? 'https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng+(p.placeId?'&destination_place_id='+encodeURIComponent(p.placeId):'')
     : (safeUrl(p.mapsUri) || 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' '+(p.suburb||'')));
 }
-/* Save to your list, for a discovery result: the save half of the old Save & lock it in */
+/* Save to your list, for a discovery result */
 function saveResultPlace(){
   var ctx = draw.pick, p = ctxRec(ctx); if (!p || ctx.src !== 'nearby') return;
   if (!ctx.savedId){
@@ -4830,13 +4738,13 @@ function fillResActions(p){
   else { call.style.display = 'none'; }
 }
 
-/* mark the current pick as visited (from the result action row) */
 function markVisitedFlow(){
   var ctx = draw.pick; if (!ctx) return;
   var id;
   if (ctx.src === 'nearby'){
-    id = ctx.savedId || uid();
-    if (!ctx.savedId){ Store.patch({ ['places/'+id]: buildDiscoveryRec(ctx.rec) }); ctx.savedId = id; }
+    id = ctx.savedId || savedIdForPlaceId(ctx.rec.placeId);
+    if (!id){ id = uid(); Store.patch({ ['places/'+id]: buildDiscoveryRec(ctx.rec) }); }
+    ctx.savedId = id;
   } else {
     id = ctx.id;
     if (!place(id)){ toast('That place is no longer on the list'); return; }   // other phone removed it
@@ -4847,13 +4755,18 @@ function markVisitedFlow(){
 
 /* ==================== add flow (Places) ==================== */
 var addFlow = { token:null, chosen:null, timer:null };
-function openAdd(){
-  addFlow = { token:uid()+uid(), chosen:null, timer:null };
-  document.getElementById('add-search').value = '';
-  document.getElementById('add-suggests').innerHTML = '';
+/* forget the suggestion picked, or still loading; a late reply for it is then ignored */
+function clearChosen(){
+  addFlow.chosen = addFlow.asked = null;
   document.getElementById('add-confirm').style.display = 'none';
   document.getElementById('add-confirm').innerHTML = '';
   document.getElementById('add-save').style.display = 'none';
+}
+function openAdd(){
+  addFlow = { token:uid()+uid(), chosen:null, asked:null, timer:null };
+  clearChosen();
+  document.getElementById('add-search').value = '';
+  document.getElementById('add-suggests').innerHTML = '';
   document.getElementById('add-hint').textContent = placesKeyReady()
     ? 'Type the restaurant name.' : 'Search is off until the Places key is set. Add by name for now.';
   document.getElementById('add-overlay').classList.add('show');
@@ -4862,6 +4775,7 @@ function openAdd(){
 function onAddType(){
   var q = document.getElementById('add-search').value.trim();
   clearTimeout(addFlow.timer);
+  clearChosen();
   if (!placesKeyReady()) return;                       // manual only
   if (q.length < 3){ document.getElementById('add-suggests').innerHTML = ''; return; }
   addFlow.timer = setTimeout(function(){ runAutocomplete(q); }, 300);
@@ -4878,20 +4792,24 @@ function runAutocomplete(q){
   });
 }
 function chooseSuggestion(pid){
+  clearChosen();
+  var ask = addFlow.asked = {};
+  function current(){ return addFlow.asked === ask; }
   document.getElementById('add-suggests').innerHTML = '';
   document.getElementById('add-confirm').style.display = '';
   document.getElementById('add-confirm').innerHTML = '<p style="text-align:center"><span class="spinner"></span></p>';
   Places.details(pid, addFlow.token).then(function(rec){
-    /* dedupe */
+    if (!current()) return;
     var dupe = placesArr().some(function(p){ return p.placeId && p.placeId === rec.placeId; });
     if (dupe){ toast('Already on the list'); closeOverlay('add-overlay'); document.body.dataset.tab='list'; return; }
     if (rec.photoName){
-      Places.photo(rec.photoName).then(function(uri){ rec.photoUri = uri; addFlow.chosen = rec; renderConfirm(rec); })
-        .catch(function(){ addFlow.chosen = rec; renderConfirm(rec); });
-    } else { addFlow.chosen = rec; renderConfirm(rec); }
+      Places.photo(rec.photoName).then(function(uri){ rec.photoUri = uri; }).catch(function(){})
+        .then(function(){ if (current()) renderConfirm(rec); });
+    } else renderConfirm(rec);
   }).catch(function(){
+    if (!current()) return;
     toast('Could not load details, add by name');
-    document.getElementById('add-confirm').style.display = 'none';
+    clearChosen();
   });
 }
 function renderConfirm(rec){
@@ -4940,8 +4858,8 @@ function saveAdd(manual){
 function val(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; }
 
 /* ==================== list detail ==================== */
-/* Everything below renders from data already stored at add time — no Places call is made
-   to open a place. The only network work in this sheet is the explicit Refresh button. */
+/* Opening a place makes no Details call: everything renders from data stored at add time. The
+   Refresh button is the only full lookup; an expired photo repairs itself (see fillPhoto). */
 
 var DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
@@ -5005,7 +4923,7 @@ function shortDate(ms){
   return d.toLocaleDateString('en-AU', { day:'numeric', month:'short', year:'numeric' });
 }
 function lastVisitCaption(p){
-  var at = lastVisitAt(p), s = at ? shortDate(at) : '';
+  var s = shortDate(lastVisitAt(p));
   return s ? ' &middot; last ' + esc(s) : '';
 }
 
@@ -5121,8 +5039,7 @@ function refreshDetail(){
 }
 
 /* ==================== log a visit ====================
-   Replaces the old native confirm('Worth going back?'). Nothing here is required: saving
-   with only the pre-filled date is one tap. */
+   Nothing here is required: saving with only the pre-filled date is one tap. */
 var visitDraft = { id:null, vid:null, rating:null, worth:null, origAt:null };
 
 function dateInputValue(ms){
@@ -5188,7 +5105,7 @@ function saveVisit(){
   Store.patch(patch);
   closeOverlay('visit-overlay');
   toast(editing ? 'Visit updated' : 'Logged, moved to Been');
-  if (document.getElementById('detail-overlay').classList.contains('show')) openDetail(id);
+  redrawDetail(id);
 }
 function deleteVisit(){
   var id = visitDraft.id, vid = visitDraft.vid, p = place(id);
@@ -5202,9 +5119,22 @@ function deleteVisit(){
   if (!remaining) patch['places/'+id+'/poolState'] = 'want';
   Store.patch(patch);
   closeOverlay('visit-overlay');
-  lastRemovedVisit = { id:id, vid:vid, rec:rec, wasOnly: !remaining };
+  lastRemovedVisit = { id:id, vid:vid, rec:rec, wasOnly: !remaining }; lastRemoved = null;
   showUndoSnack('Visit deleted');
-  if (document.getElementById('detail-overlay').classList.contains('show')) openDetail(id);
+  redrawDetail(id);
+}
+/* Redraw the open sheet after a visit changes, carrying over edits typed but not saved. */
+function redrawDetail(id){
+  if (detailId !== id || !document.getElementById('detail-overlay').classList.contains('show')) return;
+  var ids = ['d-cuisine', 'd-notes', 'd-kid'], old = ids.map(function(x){ return document.getElementById(x); });
+  var wasOpen = document.querySelector('#detail-sheet .d-edit').open;
+  openDetail(id);
+  document.querySelector('#detail-sheet .d-edit').open = wasOpen;
+  old.forEach(function(o, i){
+    var now = document.getElementById(ids[i]);
+    if (o.value !== o.defaultValue) now.value = o.value;
+    if (o.checked !== o.defaultChecked) now.checked = o.checked;
+  });
 }
 function toggleStar(id){
   var p = place(id); if (!p) return;
@@ -5215,7 +5145,7 @@ function toggleStar(id){
   toast(on ? 'Added to favourites' : 'Removed from favourites');
 }
 
-/* ==================== map (phase 4) ====================
+/* ==================== map ====================
    Google Maps JS is loaded on FIRST OPEN of the Map tab and never on app boot. That is the
    whole cost story: an eager load bills a map load every time the app opens, including the
    many opens that only ever spin the wheel. The view itself makes zero Places calls — every
@@ -5349,7 +5279,7 @@ function openMapTab(){
   });
 }
 
-/* ==================== settings (phase 4) ==================== */
+/* ==================== settings ==================== */
 function relTime(ms){
   if (!ms) return 'never';
   var s = Math.max(0, Math.round((Date.now() - ms)/1000));
@@ -5405,7 +5335,7 @@ function settingsRow(k, v, actId, actLabel, cls){
 function renderSettings(){
   var host = document.getElementById('settings-body');
   if (!host) return;
-  var h = home(), code = tableKey();
+  var code = tableKey();
 
   /* A. home + rings */
   var html = '<div class="setsec"><h4>Home &amp; distance</h4>'
@@ -5448,7 +5378,7 @@ function renderSettings(){
           ? ns.map(function(c){ return '<button class="nschip" data-nsdel="' + esc(c) + '">' + esc(c) + ' &#10005;</button>'; }).join('')
           : 'Nothing excluded') + '</div>'
     + '</div></div>'
-    + '<div class="kmrow"><div class="field" style="flex:1">'
+    + '<div class="kmrow"><div class="field">'
     +   '<input type="text" id="set-nsadd" maxlength="30" placeholder="Cuisine or word to exclude">'
     + '</div><button class="sr-act" id="set-nsaddbtn" style="flex:0 0 auto; min-width:60px; min-height:44px; font-size:14px; font-weight:900; color:var(--acc)">Add</button></div>'
     + '<div class="setnote">Matches anywhere in a place&rsquo;s cuisine, so &ldquo;thai&rdquo; also hides &ldquo;Thai-Malaysian&rdquo;. '
@@ -5621,8 +5551,6 @@ function openSheets(){
     return ov.classList.contains('show') && !SHEET_STACK_SKIP[ov.id];
   });
 }
-/* Dismiss through the sheet's OWN close control so per-sheet cleanup (draft discarding, draw
-   resets) keeps running — one dismissal path, not two that drift. */
 function dismissSheet(id){
   var viaId = SHEET_X[id];
   var via = viaId ? document.getElementById(viaId) : null;
@@ -5725,8 +5653,7 @@ document.querySelector('nav').addEventListener('click', function(ev){
      to the one answer, plus scrolls to the top. Only the re-tap does this -- switching BACK to
      Home from another tab keeps an in-progress funnel, because leaving to check the list
      mid-decision and returning is a real flow that must not cost the funnel's state
-     (fetched batches are billable). The tile and chip filters survive either way; they
-     are visible, deliberate state with their own clear affordances. */
+     (fetched batches are billable). The chip filters survive; the cuisine tile is cleared. */
   if (b.dataset.tab === 'spin' && document.body.dataset.tab === 'spin'){
     nearbyReset();
     draw.active = false;
@@ -5759,8 +5686,7 @@ document.querySelector('nav').addEventListener('click', function(ev){
   }, { passive:true });
 })();
 
-/* The picks button now lives at the top of the Places tab. It hands off to Dine out,
-   because the option cards and the wheel render on that surface -- the draw is unchanged. */
+/* The picks button hands off to Home, because the option cards and the wheel render there. */
 document.getElementById('view-list').addEventListener('click', function(ev){
   if (ev.target.closest('#findbtn')){
     document.body.dataset.tab = 'spin';
@@ -5774,9 +5700,8 @@ document.getElementById('view-list').addEventListener('click', function(ev){
   if (ev.target.closest('#listclearfilters') || ev.target.closest('[data-clearfilters]')){ clearAllFilters(); draw.active = false; nearby.active = false; render(); return; }
 });
 
-/* The + is now the one door for "put a new place in front of me": discover somewhere, or
-   add one you already know. With no Places key there is only ever one of those, so the
-   sheet would be a pointless tap -- go straight to add-by-name, exactly as it used to. */
+/* The + is the one door for "put a new place in front of me": discover somewhere, or add one you
+   already know. With no Places key only the second works, so go straight to add-by-name. */
 document.getElementById('fab').addEventListener('click', function(){
   if (tableNotReady()) return;
   if (!placesKeyReady()){ openAdd(); return; }
@@ -5790,13 +5715,12 @@ document.getElementById('new-overlay').addEventListener('click', function(ev){
   if (ev.target.closest('#new-byname')){ closeOverlay('new-overlay'); openAdd(); return; }
 });
 
-/* filter chips open their sheet */
+/* every tap on the Home surface */
 document.getElementById('view-spin').addEventListener('click', function(ev){
   var tg = ev.target.closest('[data-toggle]');
   if (tg){ if (tg.dataset.toggle === 'star'){ starOn = !starOn; draw.active = false; renderSpin(); } return; }
-  /* Cuisine tile: single select, tapping the active one clears it. Checked before the
-     search card so the two never fight (different attributes, but the order is the contract).
-     draw.active is dropped because a drawn set of three predates the new category. */
+  /* Cuisine tile: single select, tapping the active one clears it. draw.active is dropped
+     because a drawn set predates the new category. */
   var tl = ev.target.closest('[data-tile]');
   if (tl){
     tile = (tile === tl.dataset.tile) ? null : tl.dataset.tile;
@@ -5856,15 +5780,13 @@ document.getElementById('view-spin').addEventListener('click', function(ev){
   if (ev.target.closest('#chipsexpand')){ chipsExpanded = !chipsExpanded; renderFilters(); return; }
   var fc = ev.target.closest('[data-fs]'); if (fc){ openFilterSheet(fc.dataset.fs); return; }
   if (ev.target.closest('#clearfilters')){ clearAllFilters(); draw.active = false; nearby.active = false; renderSpin(); return; }
-  /* #findbtn no longer renders on this tab (it lives at the top of Places), but the build
-     and relaxation screens still offer Somewhere new inline -- those are dead-end states
-     whose whole job is a way forward, where a FAB is too quiet a signal. */
+  /* the build and relaxation screens are dead ends, so they offer Somewhere new inline */
   if (ev.target.closest('#surprisebtn')){ openFlow(0); return; }
   var fstep = ev.target.closest('[data-flowstep]');
   if (fstep){ openFlow(flowStepIndex(fstep.dataset.flowstep)); return; }
   if (ev.target.closest('#opickspin')){ spinSavedWheel(); return; }
   if (ev.target.closest('#opickclear')){ draw.sel = {}; renderSpin(); return; }
-  if (ev.target.closest('#findagain')){ findOptions(); window.scrollTo({ top: 0 }); return; }   // the reroll; re-tapping Home is the way out
+  if (ev.target.closest('#findagain')){ findOptions(); window.scrollTo({ top: 0 }); return; }   // the reroll
   /* discovery: broad stage */
   var bpick = ev.target.closest('[data-bpick]'); if (bpick){ toggleBroadPick(bpick.dataset.bpick); return; }
   if (ev.target.closest('#npickspin')){ goFinal(selectedRecs()); spinFinalWheel(); return; }
@@ -6081,7 +6003,7 @@ document.getElementById('snackundo').addEventListener('click', function(){
       patch['places/'+lv.id+'/visits/'+lv.vid] = lv.rec;
       if (lv.wasOnly) patch['places/'+lv.id+'/poolState'] = 'been';   // put back what deleteVisit changed
       Store.patch(patch);
-      if (document.getElementById('detail-overlay').classList.contains('show')) openDetail(lv.id);
+      redrawDetail(lv.id);
       toast('Visit restored');
     } else { toast('That place is gone'); }
     lastRemovedVisit = null; hideSnack();
@@ -6331,18 +6253,16 @@ document.getElementById('keysave').addEventListener('click', function(){
   location.reload();
 });
 
-/* Another table's invite link, opened while the app is already running. boot() has long
-   since finished and only the manual paste path reloads, so this used to do nothing at all —
-   the link appeared to be broken. Switching is offered, never assumed: the current table is
-   perfectly fine and its own link still works. Safe now that Wave 0.5 scopes device caches
-   per table, so nothing queued for one table can land in another. */
+/* Another table's invite link, opened while the app is already running (boot() has long since
+   finished). Switching is offered, never assumed. Device caches are scoped per table, so nothing
+   queued for one table can land in another. */
 var pendingSwitchCode = null;
 window.addEventListener('hashchange', function(){
   var m = (location.hash || '').match(/k=([A-Za-z0-9_-]{8,})/);
   if (!m) return;
   var code = m[1];
   if (code === localStorage.getItem('lt-key')) return;      // same table; nothing to ask
-  if (onboard.active) return;                               // the onboarding sheet owns this
+  if (onboard.active){ if (!tableKey()) location.reload(); return; }   // no table yet: load this one
   pendingSwitchCode = code;
   document.getElementById('switch-sub').textContent =
     'That link opens a different table. Your current one stays exactly as it is. You can come back to it any time with its own link.';
@@ -6469,10 +6389,8 @@ document.getElementById('home-skip').addEventListener('click', function(){ close
 document.addEventListener('visibilitychange', function(){ if (!document.hidden){ meal = clockMeal(); render(); } });
 
 /* ==================== first-run onboarding ====================
-   Three gates used to be three separate sheets, two of which only appeared after a full page
-   reload: paste a code -> reload -> whose phone -> where's home. One sheet now walks them,
-   showing only the steps that are actually missing, and the code step connects in place
-   rather than reloading.
+   One sheet walks the missing steps only (code, whose phone, home), and the code step connects
+   in place rather than reloading.
 
    The home step is REQUIRED here (no "Skip for now"): discovery and the crowd-pleasers rail
    both need a home point, so skipping it during onboarding strands a brand-new table on an
@@ -6491,12 +6409,9 @@ function onboardNeeded(){
 function canAskHome(){
   return !Store.waiting || tableMissing || joinIntent === 'create' || !window.FIREBASE_CONFIG || !tableKey();
 }
-/* What is missing AND can be asked for now. A code that opened no table is missing, even though
-   the link still carries it. */
+/* What is missing AND can be asked for now. */
 function onboardAsk(){
-  return (tableMissing && tableKey() ? ['code'] : []).concat(onboardNeeded().filter(function(s){
-    return s !== 'home' || canAskHome();
-  }));
+  return onboardNeeded().filter(function(s){ return s !== 'home' || canAskHome(); });
 }
 /* The table arrived after boot had stopped waiting for it. Leaves a sheet someone is typing in alone. */
 function resumeOnboard(){
@@ -6674,9 +6589,7 @@ document.getElementById('onboard-overlay').addEventListener('keydown', function(
 });
 
 /* ==================== boot ==================== */
-/* Connect to a table and settle, however badly the network is behaving. Split out of boot()
-   so the onboarding sheet can call it the moment a code is entered, instead of storing the
-   code and reloading the whole app to pick it up. */
+/* Connect to a table and settle, however badly the network is behaving. */
 function connectAndReady(key){
   return new Promise(function(resolve){
     var settled = false;
@@ -6742,11 +6655,10 @@ function afterReady(){
 boot();
 
 /* iOS standalone launch: WebKit first lays out position:fixed elements against a stale,
-   status-bar-short viewport, so the tab bar and FAB paint ~60px above the true bottom and
-   can hang there for seconds before WebKit recomputes. Watch innerHeight over the first
-   moments (plus real resize signals) and, when it changes, force a synchronous reflow of
-   the fixed layer — display flip + offsetHeight read, restored inside the same frame —
-   which snaps the bar to the real bottom immediately instead of waiting WebKit out. */
+   status-bar-short viewport, so the tab bar paints ~60px above the true bottom and can hang there
+   for seconds. Watch innerHeight over the first moments (plus real resize signals) and, when it
+   changes, force a synchronous reflow of the bar — display flip + offsetHeight read, restored
+   inside the same frame — which snaps it to the real bottom immediately. */
 (function(){
   var lastH = 0;
   function healFixedLayer(){
