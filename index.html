@@ -1061,8 +1061,8 @@ textarea.txtinput{min-height:60px; resize:vertical}
 
 /* ==================== constants ==================== */
 /* Members are DATA now (members/<id>/name), not a constant. This map is the fallback for
-   records written before schema v3 and for a client reading a table it hasn't migrated yet —
-   never a source of truth, and never extended. New members get a name typed in. */
+   an id with no member record — never a source of truth, and never extended. New members get
+   a name typed in. */
 var LEGACY_NAMES = { mark:'Mark', jenny:'Jenny' };
 /* Byline colours are stored per member (colorIdx) rather than derived from position, so a
    third person joining can't silently recolour the first two. */
@@ -1468,20 +1468,6 @@ function scopeKey(base, key){
 }
 function lsGet(base){ try { return localStorage.getItem(scopeKey(base)); } catch(e){ return null; } }
 function lsSet(base, v){ try { localStorage.setItem(scopeKey(base), v); } catch(e){} }
-/* One-time lift of the pre-scoping global keys onto the current table, so an existing phone
-   keeps its state, its identity and anything queued offline across this upgrade. */
-function migrateScopedStorage(){
-  var k = tableKey();
-  if (!k) return;                        // nothing to attribute them to yet; try again next boot
-  STORE_SCOPED.forEach(function(base){
-    try {
-      var legacy = localStorage.getItem(base);
-      if (legacy == null) return;
-      if (localStorage.getItem(scopeKey(base, k)) == null) localStorage.setItem(scopeKey(base, k), legacy);
-      localStorage.removeItem(base);
-    } catch(e){}
-  });
-}
 /* Bound the growth scoping introduces: remember the tables this device has opened and drop
    the caches of the least recently used once past SCOPE_MAX. */
 function scopeTouch(){
@@ -1504,7 +1490,6 @@ function scopeTouch(){
   } catch(e){}
 }
 adoptLink();
-migrateScopedStorage();
 scopeTouch();
 
 /* ==================== device-local state ==================== */
@@ -1603,7 +1588,7 @@ function memberName(id){
   if (!id) return '';
   var m = membersObj()[id];
   if (m && m.name) return m.name;
-  return LEGACY_NAMES[id] || id;              // pre-v3 record, or a client that hasn't synced yet
+  return LEGACY_NAMES[id] || id;              // no member record, or not synced yet
 }
 function memberColor(id){
   var m = membersObj()[id];
@@ -1667,9 +1652,7 @@ function place(id){ return placesObj()[id] || null; }
    (a few hundred places, trivial), which also removes a real concurrency hazard: two phones adding
    different visits can't race to write a mirror describing the older one. `poolState` is a
    single scalar where last-write-wins is genuinely correct — both phones logging a visit
-   both want 'been'.
-
-   `visitedAt`/`worthRepeat` are LEGACY. Read once by the migration, never written again. */
+   both want 'been'. */
 function visitsArr(p){
   var v = (p && p.visits) || {};
   return Object.keys(v).map(function(k){ return Object.assign({ vid:k }, v[k] || {}); })
@@ -1680,85 +1663,11 @@ function latestVisit(p){ return visitsArr(p)[0] || null; }
 function lastVisitAt(p){ var v = latestVisit(p); return v ? (v.at || null) : null; }
 function lastWorth(p){ var v = latestVisit(p); return v && v.worth != null ? v.worth : null; }
 
-/* Pool membership. Falls back to the legacy field so an un-migrated or offline-cached
-   place still behaves correctly before (or without) a migration ever running. */
-function poolStateOf(p){
-  if (p && p.poolState) return p.poolState;
-  return (p && p.visitedAt) ? 'been' : 'want';
-}
-function isBeen(p){ return poolStateOf(p) === 'been'; }
+function isBeen(p){ return !!p && p.poolState === 'been'; }
 
-/* Schema v2: give every legacy place an explicit poolState, and back-fill one visit record
-   for those that were marked visited under the old model.
-
-   Deterministic by construction — fixed visit id, values read from existing fields — so two
-   phones racing on first launch write byte-identical paths. One patch, so it can't half-apply.
-
-   CLOUD ONLY. Never runs against a localStorage snapshot: that cache can be arbitrarily
-   stale, and replaying a synthetic visit into a place that has since been deleted or revived
-   elsewhere would resurrect dead history or create a ghost place under a bare path write. */
-var SCHEMA = 3, LEGACY_VID = 'legacy-v1', schemaChecked = false;
-function migrateSchema(){
-  if (schemaChecked || !state) return;
-  if (Store.mode !== 'cloud' || !Store.ref) return;        // offline: leave the data alone, retry next boot
-  schemaChecked = true;
-  /* FORWARD-ONLY. An equality check downgrades: once one phone writes v3, a still-cached
-     v2 client sees 3 !== 2, runs its own migration and stamps settings/schema back to 2 —
-     which then lets the v3 client re-run its migration and resurrect anything the user had
-     since deleted. Old and new clients always overlap in a PWA (the service worker
-     opens the bundle already on the phone, so a deploy is always one open behind), so
-     the guard has to hold for the OLDER client, not just the newer one. Never write a
-     schema number lower than the one already stored. */
-  var storedSchema = (state.settings && state.settings.schema) || 1;
-  if (storedSchema >= SCHEMA) return;
-  var patch = {}, back = 0, stamped = 0;
-  placesArr().forEach(function(p){
-    if (!p.poolState){
-      patch['places/'+p.id+'/poolState'] = p.visitedAt ? 'been' : 'want';
-      stamped++;
-    }
-    /* only synthesise history for a place that was actually marked visited and has none */
-    if (p.visitedAt && !(p.visits && Object.keys(p.visits).length)){
-      patch['places/'+p.id+'/visits/'+LEGACY_VID] = {
-        at: p.visitedAt, rating: null, notes: null,
-        by: p.by || null, worth: (p.worthRepeat == null ? null : p.worthRepeat)
-      };
-      back++;
-    }
-  });
-  /* v3: give every id that has touched this table a real member record. This only
-     NORMALISES identity that is already in the data (member ids and place authorship) —
-     it does not invent preferences. Deliberately absent: neverSuggest and picksLabel.
-     A generic migration cannot know whose table it is reading, so seeding either would
-     ship one household's taste as every table's default. Both are set explicitly in
-     Settings instead. */
-  var named = 0, colorTaken = {};
-  Object.keys(membersObj()).forEach(function(k){
-    var c = membersObj()[k];
-    if (c && typeof c.colorIdx === 'number') colorTaken[c.colorIdx] = 1;
-  });
-  memberIds().forEach(function(id){
-    var m = membersObj()[id] || {};
-    if (!m.name){ patch['members/'+id+'/name'] = LEGACY_NAMES[id] || id; named++; }
-    if (typeof m.colorIdx !== 'number'){
-      var idx = LEGACY_COLOR[id];
-      if (idx == null || colorTaken[idx]){
-        idx = 0;
-        while (colorTaken[idx] && idx < MEMBER_COLORS.length) idx++;
-        idx = idx % MEMBER_COLORS.length;
-      }
-      colorTaken[idx] = 1;
-      patch['members/'+id+'/colorIdx'] = idx;
-    }
-  });
-  patch['settings/schema'] = SCHEMA;
-  /* Recorded, not yet enforced: the oldest client version that understands this shape.
-     v3 still writes every field a v2 client reads, so an un-updated phone degrades to
-     "table preferences not applied" rather than breaking. */
-  patch['settings/minClient'] = SCHEMA;
-  Store.patch(patch);
-  console.log('[lucky] schema v'+SCHEMA+': stamped '+stamped+' place(s), back-filled '+back+' visit(s), named '+named+' member(s)');
-}
+/* The data shape a new table is stamped with. An old copy of the app still cached on a phone
+   upgrades any table it finds below this, so a new table must never go out without it. */
+var SCHEMA = 3;
 
 /* ==================== storage layer ==================== */
 /* waiting: no live copy of this table has arrived yet, so edits are journalled and shown but
@@ -2152,7 +2061,6 @@ function initCloud(key){
           render();
           /* send what was typed offline to the server */
           setTimeout(pendingFlush, 0);
-          setTimeout(migrateSchema, 0);        // after the flush, so it sees restored offline writes
         }, function(err){
           /* the server refused this listener and will not revive it. Signed in, that is the
              code; not signed in, it is a sign-in the connection cut short, so just try again */
@@ -2169,9 +2077,6 @@ function initLocal(){
   try { state = JSON.parse(lsGet('lt-state')||'null'); } catch(e){ state = null; }
   if (!state) state = seedState();
   lsSet('lt-state', JSON.stringify(state));
-  /* deliberately NO migrateSchema() here — see its comment. Local mode has no authoritative
-     snapshot, and poolStateOf() already falls back to the legacy field, so nothing is broken
-     by waiting for a real connection. */
   return Promise.resolve();
 }
 
@@ -6519,7 +6424,7 @@ document.getElementById('onboard-overlay').addEventListener('click', function(ev
     tableMissing = false;
     localStorage.setItem('lt-key', fresh);
     location.hash = 'k=' + fresh;
-    migrateScopedStorage(); scopeTouch();
+    scopeTouch();
     toast('Creating your table…');
     connectAndReady(fresh).then(function(){ render(); syncBanner(); onboardNext(); });
     return;
@@ -6530,7 +6435,7 @@ document.getElementById('onboard-overlay').addEventListener('click', function(ev
     if (!m){ toast('That code doesn\u2019t look right'); return; }
     localStorage.setItem('lt-key', m[1]);
     location.hash = 'k=' + m[1];
-    migrateScopedStorage(); scopeTouch();            // the device caches have a table to belong to now
+    scopeTouch();                                    // the device caches have a table to belong to now
     joinIntent = 'join'; tableMissing = false;
     state = null;                                    // whatever is on screen is not this table
     closeOverlay('onboard-overlay');                 // the page says it is loading; the next step reopens this
